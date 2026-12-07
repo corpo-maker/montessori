@@ -18,7 +18,7 @@
     <div class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-lg border border-transparent dark:border-slate-800 max-w-md w-full">
       <div class="text-center mb-8">
         <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Portal Docente</h1>
-        <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm">Ingresa para gestionar tus evaluaciones y asistencias</p>
+        <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm">Ingresa para gestionar evaluaciones, asistencias y boletas</p>
       </div>
 
       <div id="step-email">
@@ -78,6 +78,10 @@
         <button id="tab-asistencias" onclick="cambiarTab('asistencias')"
           class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
           Asistencias
+        </button>
+        <button id="tab-boletas" onclick="cambiarTab('boletas')"
+          class="tab-btn hidden px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
+          Boletas y Envíos
         </button>
         <button id="tab-matricula" onclick="cambiarTab('matricula')"
           class="tab-btn hidden px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
@@ -246,91 +250,270 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 2: PASE DE LISTA + IMPORTADOR RELOJ CHECADOR -->
+    <!-- PESTAÑA 2: ASISTENCIAS (PASE DIARIO + RESUMEN MENSUAL + RELOJ) -->
     <!-- ========================================== -->
     <main id="vista-asistencias" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
         <div>
-          <h3 class="text-xl sm:text-2xl font-bold">Pase de Lista y Reloj Checador</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Importa reportes mensuales del reloj (tolerancia 08:20 AM) o registra el pase diario por grupo</p>
+          <h3 class="text-xl sm:text-2xl font-bold">Asistencias y Reloj Checador</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pase de lista diario, resumen mensual de puntualidad e importación desde reloj (08:20 AM)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Selector Sub-vista Diario vs Resumen Mensual -->
+          <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
+            <button id="btnAsisModoDiario" onclick="cambiarModoAsistencias('diario')" class="px-3 py-1.5 text-xs font-bold bg-blue-600 text-white">📋 Pase Diario</button>
+            <button id="btnAsisModoMensual" onclick="cambiarModoAsistencias('mensual')" class="px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">📊 Resumen Mensual</button>
+          </div>
           <button id="btnExportAsisAdmin" onclick="exportarAsistenciasCSV()" class="hidden text-xs bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg font-semibold">
             ↓ Descargar Historial (Admin)
           </button>
           <button id="btnImportarReloj" onclick="abrirModalImportarReloj()" class="hidden text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg font-semibold shadow-sm">
             ↑ Importar Reporte Reloj (CSV)
           </button>
-          <button onclick="marcarTodosPresentes()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3 py-2 rounded-lg font-semibold">
-            ✓ Marcar Grupo Presente
+        </div>
+      </div>
+
+      <!-- SUB-VISTA A: PASE DE LISTA DIARIO -->
+      <section id="subvista-asistencias-diario">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-grow">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Fecha</label>
+              <input type="date" id="fecha-asistencia" onchange="cargarAsistenciasDia()"
+                class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm font-semibold">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Grado Montessori</label>
+              <select id="filtro-amb-asistencia" onchange="resetPagAsistencias()"
+                class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
+                <option value="TODOS">Todos los Asignados</option>
+                <option value="TALLER 1">TALLER 1</option>
+                <option value="TALLER 2">TALLER 2</option>
+                <option value="TALLER 3">TALLER 3</option>
+                <option value="CNA">CNA</option>
+                <option value="CNB">CNB</option>
+                <option value="CI">CI</option>
+              </select>
+            </div>
+
+            <div class="flex-grow min-w-[180px]">
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Buscar Alumno</label>
+              <input type="text" id="buscador-asistencia" oninput="resetPagAsistencias()" placeholder="Nombre o ID..."
+                class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Mostrar</label>
+              <select id="pag-size-asistencia" onchange="resetPagAsistencias()"
+                class="border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-bold">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="marcarTodosPresentes()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3 py-2 rounded-lg font-semibold">
+              ✓ Marcar Grupo Presente
+            </button>
+            <button onclick="guardarPaseDeLista()" id="btnGuardarAsistencias" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold shadow-sm">
+              💾 Guardar Pase de Lista
+            </button>
+          </div>
+        </div>
+
+        <div id="resumen-asistencias-dia" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-xs select-none">
+              <tr>
+                <th onclick="ordenarAsistencias('id')" class="px-4 py-3 cursor-pointer hover:text-blue-600">ID ⇅</th>
+                <th onclick="ordenarAsistencias('nombre')" class="px-4 py-3 cursor-pointer hover:text-blue-600">Alumno / Tutores ⇅</th>
+                <th onclick="ordenarAsistencias('ambiente')" class="px-4 py-3 cursor-pointer hover:text-blue-600">Ambiente ⇅</th>
+                <th class="px-4 py-3">Estatus del Día</th>
+                <th class="px-4 py-3">Observaciones / Hora Reloj</th>
+                <th class="px-4 py-3 text-center">Acumulado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-asistencias" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+        <div id="pag-controls-asistencias" class="mt-4 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400"></div>
+      </section>
+
+      <!-- SUB-VISTA B: RESUMEN MENSUAL DE ASISTENCIAS Y RETARDOS -->
+      <section id="subvista-asistencias-mensual" class="hidden">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-grow">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Mes a Consultar</label>
+              <input type="month" id="mes-resumen-asistencia" onchange="cargarResumenMensualAsistencias()"
+                class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm font-semibold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Grado Montessori</label>
+              <select id="filtro-amb-mensual" onchange="renderResumenMensual()"
+                class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
+                <option value="TODOS">Todos los Ambientes</option>
+                <option value="TALLER 1">TALLER 1</option>
+                <option value="TALLER 2">TALLER 2</option>
+                <option value="TALLER 3">TALLER 3</option>
+                <option value="CNA">CNA</option>
+                <option value="CNB">CNB</option>
+                <option value="CI">CI</option>
+              </select>
+            </div>
+            <div class="flex-grow min-w-[180px]">
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Buscar Alumno</label>
+              <input type="text" id="buscador-mensual" oninput="renderResumenMensual()" placeholder="Nombre o ID..."
+                class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm outline-none">
+            </div>
+          </div>
+          <button onclick="exportarResumenMensualCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-semibold">
+            ↓ Descargar Resumen del Mes (.csv)
           </button>
-          <button onclick="guardarPaseDeLista()" id="btnGuardarAsistencias" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold shadow-sm">
-            💾 Guardar Pase de Lista
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-center gap-3">
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Fecha</label>
-          <input type="date" id="fecha-asistencia" onchange="cargarAsistenciasDia()"
-            class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm font-semibold">
         </div>
 
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Grado Montessori</label>
-          <select id="filtro-amb-asistencia" onchange="resetPagAsistencias()"
-            class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
-            <option value="TODOS">Todos los Asignados</option>
-            <option value="TALLER 1">TALLER 1</option>
-            <option value="TALLER 2">TALLER 2</option>
-            <option value="TALLER 3">TALLER 3</option>
-            <option value="CNA">CNA</option>
-            <option value="CNB">CNB</option>
-            <option value="CI">CI</option>
-          </select>
+        <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-xs select-none">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Alumno</th>
+                <th class="px-4 py-3">Ambiente</th>
+                <th class="px-4 py-3 text-center text-green-600">Asistencias</th>
+                <th class="px-4 py-3 text-center text-amber-600">Retardos</th>
+                <th class="px-4 py-3 text-center text-red-600">Faltas</th>
+                <th class="px-4 py-3 text-center text-blue-600">Justificadas</th>
+                <th class="px-4 py-3 text-center">% Puntualidad</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-resumen-mensual" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
         </div>
-
-        <div class="flex-grow min-w-[200px]">
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Buscar Alumno</label>
-          <input type="text" id="buscador-asistencia" oninput="resetPagAsistencias()" placeholder="Nombre o ID del niño..."
-            class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Mostrar</label>
-          <select id="pag-size-asistencia" onchange="resetPagAsistencias()"
-            class="border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-bold">
-            <option value="10" selected>10</option>
-            <option value="25">25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="resumen-asistencias-dia" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
-
-      <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-xs select-none">
-            <tr>
-              <th onclick="ordenarAsistencias('id')" class="px-4 py-3 cursor-pointer hover:text-blue-600">ID ⇅</th>
-              <th onclick="ordenarAsistencias('nombre')" class="px-4 py-3 cursor-pointer hover:text-blue-600">Alumno / Tutores ⇅</th>
-              <th onclick="ordenarAsistencias('ambiente')" class="px-4 py-3 cursor-pointer hover:text-blue-600">Ambiente ⇅</th>
-              <th class="px-4 py-3">Estatus del Día</th>
-              <th class="px-4 py-3">Observaciones / Hora Reloj</th>
-              <th class="px-4 py-3 text-center">Acumulado</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-asistencias" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-        </table>
-      </div>
-      <div id="pag-controls-asistencias" class="mt-4 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400"></div>
+      </section>
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 3: MATRÍCULA (ADMIN / DIRECTOR) -->
+    <!-- PESTAÑA 3: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS -->
+    <!-- ========================================== -->
+    <main id="vista-boletas" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
+      <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-bold">Boletas Oficiales y Seguimiento</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Previsualiza la boleta consolidada, envíala por correo a los tutores y verifica quién ya la descargó</p>
+        </div>
+        <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
+          <button id="btnBolTabVista" onclick="cambiarSubTabBoletas('vista')" class="px-3.5 py-2 text-xs font-bold bg-blue-600 text-white">📄 Vista Previa y Envío</button>
+          <button id="btnBolTabBitacora" onclick="cambiarSubTabBoletas('bitacora')" class="px-3.5 py-2 text-xs font-bold text-slate-600 dark:text-slate-300">📊 Enviados y Descargados</button>
+        </div>
+      </div>
+
+      <!-- SUB-VISTA 1: VISTA PREVIA DE BOLETA Y ENVÍO -->
+      <section id="subvista-boletas-vista">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-grow">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ambiente</label>
+              <select id="bol-filtro-amb" onchange="filtrarSelectorAlumnosBoleta()"
+                class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
+                <option value="TODOS">Todos</option>
+                <option value="TALLER 1">TALLER 1</option>
+                <option value="TALLER 2">TALLER 2</option>
+                <option value="TALLER 3">TALLER 3</option>
+                <option value="CNA">CNA</option>
+                <option value="CNB">CNB</option>
+                <option value="CI">CI</option>
+              </select>
+            </div>
+            <div class="flex-grow min-w-[230px]">
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Seleccionar Alumno</label>
+              <select id="bol-select-alumno" onchange="cargarVistaPreviaBoleta()"
+                class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-800 font-bold"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Trimestre</label>
+              <select id="bol-select-periodo" onchange="cargarVistaPreviaBoleta()"
+                class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-bold text-blue-700 dark:text-blue-300">
+                <option value="1ER" selected>1ER Trimestre</option>
+                <option value="2DO">2DO Trimestre</option>
+                <option value="3ER">3ER Trimestre</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="window.print()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3.5 py-2 rounded-lg font-semibold">
+              🖨 Imprimir / Guardar PDF
+            </button>
+            <button onclick="enviarBoletaActual()" id="btnEnviarBoleta" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold shadow-sm">
+              ✉ Enviar Boleta a Tutores
+            </button>
+          </div>
+        </div>
+
+        <!-- DOCUMENTO PREVIEW TIPO BOLETA OFICIAL -->
+        <div id="contenedor-boleta-preview" class="bg-white text-slate-800 rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 max-w-4xl mx-auto">
+          <p class="text-center text-slate-400 text-sm py-10">Selecciona un alumno para previsualizar su boleta oficial...</p>
+        </div>
+      </section>
+
+      <!-- SUB-VISTA 2: BITÁCORA DE ENVIADOS Y CONFIRMADOS / DESCARGADOS -->
+      <section id="subvista-boletas-bitacora" class="hidden">
+        <div id="resumen-bitacora-boletas" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-grow">
+            <input type="text" id="buscador-envios" oninput="resetPagEnvios()" placeholder="Buscar alumno, correo o token..."
+              class="flex-grow min-w-[200px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm outline-none">
+            <select id="filtro-estatus-envio" onchange="resetPagEnvios()"
+              class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
+              <option value="TODOS">Todos los Estatus</option>
+              <option value="Descargado">✓ Descargado / Recibido</option>
+              <option value="Enviado">✉ Enviado (Sin descargar)</option>
+            </select>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500">
+              <span>Mostrar:</span>
+              <select id="pag-size-envios" onchange="resetPagEnvios()" class="border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 bg-slate-50 dark:bg-slate-800 font-bold">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportarBitacoraEnviosCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold">↓ Exportar Reporte (.csv)</button>
+            <button onclick="cargarBitacoraEnvios()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3 py-2 rounded-lg font-semibold">↻ Actualizar</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-xs select-none">
+              <tr>
+                <th class="px-4 py-3">Fecha Envío</th>
+                <th class="px-4 py-3">Alumno / Ambiente</th>
+                <th class="px-4 py-3">Periodo</th>
+                <th class="px-4 py-3">Tutores Destinatarios</th>
+                <th class="px-4 py-3">Estatus Recepción</th>
+                <th class="px-4 py-3">Fecha Descarga</th>
+                <th class="px-4 py-3 text-right">PDF / Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-envios" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+        <div id="pag-controls-envios" class="mt-4 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400"></div>
+      </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 4: MATRÍCULA (ADMIN / DIRECTOR) -->
     <!-- ========================================== -->
     <main id="vista-matricula" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -389,7 +572,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 4: MAESTRAS Y AMBIENTES (3 SUB-PESTAÑAS PAGINADAS) -->
+    <!-- PESTAÑA 5: MAESTRAS Y AMBIENTES -->
     <!-- ========================================== -->
     <main id="vista-maestras" class="hidden p-4 sm:p-6 flex-grow max-w-6xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
@@ -571,7 +754,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 5: PLANTILLA DE APRENDIZAJES -->
+    <!-- PESTAÑA 6: PLANTILLA DE APRENDIZAJES -->
     <!-- ========================================== -->
     <main id="vista-plantillas" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -636,7 +819,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- MODAL CONFIGURACIÓN (MODO OSCURO + HUELLA BIOMÉTRICA) -->
+  <!-- MODALES (CONFIG, ALUMNO, CSV MATRÍCULA, RELOJ, APRENDIZAJE, HUELLA) -->
   <!-- ========================================== -->
   <div id="modal-config" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-transparent dark:border-slate-800 max-w-sm w-full p-6">
@@ -644,7 +827,6 @@
         <h3 class="text-lg font-bold">Configuración</h3>
         <button onclick="cerrarModalConfig()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
       </div>
-
       <div class="divide-y divide-slate-100 dark:divide-slate-800 border-y border-slate-100 dark:border-slate-800">
         <div class="flex items-center justify-between py-3.5">
           <div>
@@ -656,7 +838,6 @@
             <span class="w-4 h-4 rounded-full bg-white shadow transform transition-transform dark:translate-x-6"></span>
           </button>
         </div>
-
         <div class="py-3.5">
           <div class="flex items-center justify-between mb-2">
             <div>
@@ -670,16 +851,12 @@
           </button>
         </div>
       </div>
-
       <button onclick="cerrarModalConfig()" class="w-full mt-5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 rounded-lg text-sm font-semibold">
         Listo
       </button>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL ALUMNO (CON PADRE, MADRE Y CORREOS) -->
-  <!-- ========================================== -->
   <div id="modal-alumno" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-transparent dark:border-slate-800 max-w-lg w-full p-6 max-h-[92vh] overflow-y-auto">
       <h3 id="modal-alumno-titulo" class="text-xl font-bold mb-4">Nuevo Alumno</h3>
@@ -731,7 +908,6 @@
         <div>
           <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Correos de Tutores (Entrega de Boletas)</label>
           <input type="text" id="al-tutor" placeholder="padre@gmail.com, madre@gmail.com" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm">
-          <p class="text-[11px] text-slate-400 mt-1">Puedes capturar ambos correos separados por coma (,)</p>
         </div>
       </div>
       <div class="flex justify-end gap-2 mt-6">
@@ -741,9 +917,6 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL IMPORTACIÓN MATRÍCULA CON DETECTOR DE INCONSISTENCIAS -->
-  <!-- ========================================== -->
   <div id="modal-importar" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-transparent dark:border-slate-800 max-w-4xl w-full p-6 max-h-[92vh] flex flex-col">
       <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
@@ -755,14 +928,12 @@
           ↓ Descargar plantilla CSV
         </button>
       </div>
-
       <input type="file" id="archivo-csv-alumnos" accept=".csv" onchange="previsualizarCSV(event)"
         class="w-full border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-3.5 text-sm bg-slate-50 dark:bg-slate-800 mb-3 cursor-pointer">
-
       <div id="panel-inconsistencias-matricula" class="hidden mb-3 border border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-950/50 rounded-xl p-3.5">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
           <div class="text-xs font-bold text-amber-800 dark:text-amber-200">
-            ⚠️ Inconsistencias detectadas en el archivo de origen (corrige aquí antes de importar y actualiza tu Excel maestro):
+            ⚠️ Inconsistencias detectadas en el archivo de origen:
           </div>
           <button onclick="descargarAlertaOrigenMatricula()" class="text-[11px] bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded">
             ↓ Descargar Alerta para Origen (.csv)
@@ -770,9 +941,7 @@
         </div>
         <div id="lista-inconsistencias-matricula" class="max-h-36 overflow-y-auto space-y-1.5 text-xs"></div>
       </div>
-
       <div id="resumen-csv" class="hidden text-xs font-semibold mb-2 p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200"></div>
-
       <div id="preview-csv-container" class="hidden overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl mb-3 flex-grow">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-100 dark:bg-slate-800 uppercase sticky top-0">
@@ -787,9 +956,7 @@
           <tbody id="tabla-preview-csv" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
         </table>
       </div>
-
       <div id="resultado-importacion" class="hidden text-xs p-3 rounded-lg mb-3"></div>
-
       <div class="flex justify-end gap-2 mt-auto">
         <button onclick="cerrarModalImportar()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">Cerrar</button>
         <button onclick="ejecutarImportacionCSV()" id="btnEjecutarCSV" disabled
@@ -800,15 +967,12 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL IMPORTACIÓN RELOJ CHECADOR (TOLERANCIA 08:20 + INCONSISTENCIAS) -->
-  <!-- ========================================== -->
   <div id="modal-importar-reloj" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-transparent dark:border-slate-800 max-w-4xl w-full p-6 max-h-[92vh] flex flex-col">
       <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
         <div>
           <h3 class="text-xl font-bold">Importar Reporte de Reloj Checador</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cruza automáticamente por nombre contra Matrícula y clasifica Asistencia, Retardo y Falta según hora de entrada</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Lee el archivo descargado del reloj (<strong>Apellidos, Nombre, Grupo, Fechas</strong>)</p>
         </div>
         <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
           <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Tolerancia Retardo:</label>
@@ -816,14 +980,12 @@
             class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded px-2 py-0.5 text-xs font-bold">
         </div>
       </div>
-
       <input type="file" id="archivo-csv-reloj" accept=".csv" onchange="previsualizarRelojCSV(event)"
         class="w-full border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-3.5 text-sm bg-slate-50 dark:bg-slate-800 mb-3 cursor-pointer">
-
       <div id="panel-inconsistencias-reloj" class="hidden mb-3 border border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-950/50 rounded-xl p-3.5">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
           <div class="text-xs font-bold text-amber-800 dark:text-amber-200">
-            ⚠️ Diferencias de nombre entre Reloj Checador y Matrícula (vincula el alumno correcto aquí y descarga la alerta para corregirlo en el reloj):
+            ⚠️ Diferencias de nombre entre Reloj Checador y Matrícula:
           </div>
           <button onclick="descargarAlertaOrigenReloj()" class="text-[11px] bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded">
             ↓ Descargar Alerta para Reloj (.csv)
@@ -831,9 +993,7 @@
         </div>
         <div id="lista-inconsistencias-reloj" class="max-h-44 overflow-y-auto space-y-2 text-xs"></div>
       </div>
-
       <div id="resumen-reloj-csv" class="hidden text-xs font-semibold mb-2 p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200"></div>
-
       <div id="preview-reloj-container" class="hidden overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl mb-3 flex-grow">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-100 dark:bg-slate-800 uppercase sticky top-0">
@@ -849,7 +1009,6 @@
           <tbody id="tabla-preview-reloj" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
         </table>
       </div>
-
       <div class="flex justify-end gap-2 mt-auto">
         <button onclick="cerrarModalImportarReloj()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">Cerrar</button>
         <button onclick="ejecutarImportacionReloj()" id="btnEjecutarRelojCSV" disabled
@@ -860,7 +1019,6 @@
     </div>
   </div>
 
-  <!-- MODALES APRENDIZAJE Y HUELLA -->
   <div id="modal-aprendizaje" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-transparent dark:border-slate-800 max-w-lg w-full p-6">
       <h3 id="modal-ap-titulo" class="text-xl font-bold mb-4">Nuevo Aprendizaje Esperado</h3>
@@ -932,12 +1090,9 @@
           ↓ Descargar plantilla CSV
         </button>
       </div>
-
       <input type="file" id="archivo-csv-plantilla" accept=".csv" onchange="previsualizarPlantillaCSV(event)"
         class="w-full border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 text-sm bg-slate-50 dark:bg-slate-800 mb-4 cursor-pointer">
-
       <div id="resumen-plantilla-csv" class="hidden text-xs font-semibold mb-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200"></div>
-
       <div id="preview-plantilla-container" class="hidden overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl mb-4 flex-grow">
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-100 dark:bg-slate-800 uppercase sticky top-0">
@@ -952,7 +1107,6 @@
           <tbody id="tabla-preview-plantilla" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
         </table>
       </div>
-
       <div class="flex justify-end gap-2 mt-auto">
         <button onclick="cerrarModalImportarPlantilla()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">Cerrar</button>
         <button onclick="ejecutarImportacionPlantillaCSV()" id="btnEjecutarPlantillaCSV" disabled
@@ -1008,14 +1162,20 @@
     let pagDetalle = 1;
     let sortDetalle = { col: 'orden', asc: true };
 
-    // Estado Asistencias & Reloj Checador
+    // Estado Asistencias & Reloj Checador & Resumen Mensual
     let asistenciasCache = [];
     let pagAsistencias = 1;
     let sortAsistencias = { col: 'nombre', asc: true };
+    let resumenMensualData = [];
     let relojParsedRows = [];
     let relojDateCols = [];
     let relojRegistrosListos = [];
     let relojInconsistencias = [];
+
+    // Estado Boletas y Bitácora de Envíos
+    let boletaActualData = null;
+    let enviosCache = [];
+    let pagEnvios = 1;
 
     // Estado Matrícula
     let matriculaCache = [];
@@ -1092,6 +1252,7 @@
       const mm = String(hoy.getMonth() + 1).padStart(2, '0');
       const dd = String(hoy.getDate()).padStart(2, '0');
       document.getElementById("fecha-asistencia").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("mes-resumen-asistencia").value = `${yyyy}-${mm}`;
 
       try {
         const guardada = localStorage.getItem(SESSION_KEY);
@@ -1311,6 +1472,7 @@
       const esAdmin = rol === "ADMIN";
       const esDirectivo = esAdmin || rol === "DIRECTOR";
 
+      document.getElementById("tab-boletas").classList.toggle("hidden", !esDirectivo);
       document.getElementById("tab-matricula").classList.toggle("hidden", !esDirectivo);
       document.getElementById("tab-maestras").classList.toggle("hidden", !esDirectivo);
       document.getElementById("tab-plantillas").classList.toggle("hidden", !esDirectivo);
@@ -1334,7 +1496,7 @@
     function cambiarTab(tab) {
       if (usuarioActual) guardarSesionLocal(usuarioActual, tab);
 
-      ["vista-alumnos", "vista-evaluador", "vista-asistencias", "vista-matricula", "vista-maestras", "vista-plantillas"].forEach(id => {
+      ["vista-alumnos", "vista-evaluador", "vista-asistencias", "vista-boletas", "vista-matricula", "vista-maestras", "vista-plantillas"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1354,6 +1516,9 @@
       } else if (tab === "asistencias") {
         document.getElementById("vista-asistencias").classList.remove("hidden");
         cargarAsistenciasDia();
+      } else if (tab === "boletas") {
+        document.getElementById("vista-boletas").classList.remove("hidden");
+        inicializarModuloBoletas();
       } else if (tab === "matricula") {
         document.getElementById("vista-matricula").classList.remove("hidden");
         cargarMatricula();
@@ -1765,8 +1930,106 @@
     }
 
     // ==========================================
-    // PESTAÑA 2: PASE DE LISTA DIARIO + IMPORTADOR RELOJ CHECADOR
+    // PESTAÑA 2: ASISTENCIAS (PASE DIARIO + RESUMEN MENSUAL + RELOJ)
     // ==========================================
+    function cambiarModoAsistencias(modo) {
+      document.getElementById("subvista-asistencias-diario").classList.toggle("hidden", modo !== "diario");
+      document.getElementById("subvista-asistencias-mensual").classList.toggle("hidden", modo !== "mensual");
+
+      document.getElementById("btnAsisModoDiario").className = modo === "diario"
+        ? "px-3 py-1.5 text-xs font-bold bg-blue-600 text-white"
+        : "px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300";
+      document.getElementById("btnAsisModoMensual").className = modo === "mensual"
+        ? "px-3 py-1.5 text-xs font-bold bg-blue-600 text-white"
+        : "px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300";
+
+      if (modo === "mensual") {
+        cargarResumenMensualAsistencias();
+      }
+    }
+
+    async function cargarResumenMensualAsistencias() {
+      const tbody = document.getElementById("tbody-resumen-mensual");
+      tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">Calculando estadísticas del mes...</td></tr>`;
+
+      const res = await apiCall({ action: "exportarAsistenciasAdmin", correoSolicitante: usuarioActual.correo });
+      const mesBuscado = document.getElementById("mes-resumen-asistencia").value; // YYYY-MM
+
+      if (!res.success) {
+        // Si es maestra sin permiso de exportación global, usar acumulado cargado en memoria
+        resumenMensualData = asistenciasCache.map(a => ({
+          id: a.id, nombre: a.nombre, ambiente: a.ambiente,
+          Asistencia: a.acumulado.Asistencia, Retardo: a.acumulado.Retardo,
+          Falta: a.acumulado.Falta, Justificada: a.acumulado.Justificada
+        }));
+        renderResumenMensual();
+        return;
+      }
+
+      const conteoPorAlumno = {};
+      asistenciasCache.forEach(a => {
+        conteoPorAlumno[a.id] = {
+          id: a.id, nombre: a.nombre, ambiente: a.ambiente,
+          Asistencia: 0, Retardo: 0, Falta: 0, Justificada: 0
+        };
+      });
+
+      (res.registros || []).forEach(r => {
+        if (mesBuscado && !r.fecha.startsWith(mesBuscado)) return;
+        const idAl = String(r.idAlumno || "").trim();
+        if (!conteoPorAlumno[idAl]) return;
+        if (conteoPorAlumno[idAl][r.estatus] !== undefined) {
+          conteoPorAlumno[idAl][r.estatus]++;
+        }
+      });
+
+      resumenMensualData = Object.values(conteoPorAlumno);
+      renderResumenMensual();
+    }
+
+    function renderResumenMensual() {
+      const amb = document.getElementById("filtro-amb-mensual").value;
+      const txt = (document.getElementById("buscador-mensual").value || "").toLowerCase();
+
+      const filtrados = resumenMensualData.filter(r => {
+        if (amb !== "TODOS" && r.ambiente !== amb) return false;
+        if (txt && !r.nombre.toLowerCase().includes(txt) && !r.id.toLowerCase().includes(txt)) return false;
+        return true;
+      }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+      const tbody = document.getElementById("tbody-resumen-mensual");
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">Sin registros para el mes seleccionado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(r => {
+        const diasPresentes = r.Asistencia + r.Retardo;
+        const pctPuntualidad = diasPresentes > 0 ? Math.round((r.Asistencia / diasPresentes) * 100) : 100;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="px-4 py-2.5 font-bold">${r.id}</td>
+            <td class="px-4 py-2.5 font-medium">${r.nombre}</td>
+            <td class="px-4 py-2.5"><span class="text-xs font-bold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">${r.ambiente}</span></td>
+            <td class="px-4 py-2.5 text-center font-bold text-green-600">${r.Asistencia}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-amber-600">${r.Retardo}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-red-600">${r.Falta}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-blue-600">${r.Justificada}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-xs">${pctPuntualidad}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportarResumenMensualCSV() {
+      const mes = document.getElementById("mes-resumen-asistencia").value || "Mensual";
+      const filas = ["ID,Alumno,Ambiente,Asistencias,Retardos,Faltas,Justificadas"];
+      resumenMensualData.forEach(r => {
+        filas.push([r.id, r.nombre, r.ambiente, r.Asistencia, r.Retardo, r.Falta, r.Justificada].map(escaparCSV).join(","));
+      });
+      descargarCSVTexto(`Resumen_Asistencias_${mes}.csv`, filas.join("\n"));
+    }
+
     async function cargarAsistenciasDia() {
       const tbody = document.getElementById("tbody-asistencias");
       tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Cargando lista de asistencia...</td></tr>`;
@@ -1945,7 +2208,7 @@
       }
     }
 
-    // --- IMPORTADOR RELOJ CHECADOR ULTRA-FLEXIBLE ---
+    // --- IMPORTADOR RELOJ CHECADOR ---
     function abrirModalImportarReloj() {
       relojParsedRows = [];
       relojDateCols = [];
@@ -1990,6 +2253,21 @@
       return { tipo: "NO_ENCONTRADO", alumno: null };
     }
 
+    function parsearFechaColumnaReloj(encabezado) {
+      const h = (encabezado || "").toString().trim();
+      if (!h) return null;
+      let m = h.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
+      if (m) {
+        const dd = m[1].padStart(2, "0");
+        const mm = m[2].padStart(2, "0");
+        const yyyy = m[3].length === 2 ? "20" + m[3] : m[3];
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      m = h.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+      if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      return null;
+    }
+
     function previsualizarRelojCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1998,20 +2276,19 @@
         const todasLasLineas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
         if (todasLasLineas.length < 2) return alert("El archivo del reloj está vacío.");
 
-        const muestra = todasLasLineas.slice(0, 5).join("\n");
+        const muestra = todasLasLineas.slice(0, 8).join("\n");
         const countSemi = (muestra.match(/;/g) || []).length;
         const countComma = (muestra.match(/,/g) || []).length;
-        const countTab = (muestra.match(/\t/g) || []).length;
-        const separador = countTab > countComma && countTab > countSemi ? "\t" : (countSemi > countComma ? ";" : ",");
+        const separador = countSemi > countComma ? ";" : ",";
 
         let filaHeaderIdx = -1;
         let headersRaw = [];
-        for (let i = 0; i < Math.min(10, todasLasLineas.length); i++) {
+        for (let i = 0; i < Math.min(15, todasLasLineas.length); i++) {
           const cols = parsearLineaCSV(todasLasLineas[i], separador);
           const norm = cols.map(c => c.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""));
           const tieneApellidos = norm.some(c => c.includes("apellido"));
           const tieneNombre = norm.some(c => c.includes("nombre") || c.includes("alumno"));
-          const tieneFechas = cols.some(c => /^\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}$/.test(c.trim()));
+          const tieneFechas = cols.some(c => parsearFechaColumnaReloj(c) !== null);
 
           if ((tieneApellidos && tieneNombre) || (tieneNombre && tieneFechas) || tieneFechas) {
             filaHeaderIdx = i;
@@ -2033,29 +2310,24 @@
         let idxGrp = headersNorm.findIndex(h => h.includes("grupo") || h.includes("ambiente") || h.includes("salon"));
 
         if (idxAp === -1 && idxNom === -1 && headersRaw.length >= 4) {
-          idxAp = 0;
-          idxNom = 1;
-          idxGrp = 2;
+          idxAp = 0; idxNom = 1; idxGrp = 2;
         }
 
         relojDateCols = [];
         headersRaw.forEach((h, idx) => {
-          const m = h.trim().match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
-          if (m) {
-            const dd = m[1].padStart(2, "0");
-            const mm = m[2].padStart(2, "0");
-            const yyyy = m[3].length === 2 ? "20" + m[3] : m[3];
+          const fechaISO = parsearFechaColumnaReloj(h);
+          if (fechaISO) {
             relojDateCols.push({
               colEntrada: idx,
               colSalida: idx + 1,
               fechaOriginal: h.trim(),
-              fechaISO: `${yyyy}-${mm}-${dd}`
+              fechaISO: fechaISO
             });
           }
         });
 
         if (relojDateCols.length === 0) {
-          return alert("No se detectaron columnas de fechas con formato DD-MM-YYYY en los encabezados.");
+          return alert("No se detectaron columnas de fechas con formato DD-MM-YYYY.");
         }
 
         relojParsedRows = [];
@@ -2084,9 +2356,7 @@
           };
           relojParsedRows.push(filaObj);
 
-          if (match.tipo !== "EXACTA") {
-            relojInconsistencias.push(filaObj);
-          }
+          if (match.tipo !== "EXACTA") relojInconsistencias.push(filaObj);
         }
 
         renderPanelInconsistenciasReloj();
@@ -2127,9 +2397,7 @@
 
       const selects = lista.querySelectorAll("select");
       relojInconsistencias.forEach((inc, idx) => {
-        if (inc.idAlumnoAsignado && selects[idx]) {
-          selects[idx].value = inc.idAlumnoAsignado;
-        }
+        if (inc.idAlumnoAsignado && selects[idx]) selects[idx].value = inc.idAlumnoAsignado;
       });
     }
 
@@ -2176,11 +2444,9 @@
 
           if (minEnt !== null && minEnt > 0) {
             if (minEnt <= minTolerancia) {
-              estatus = "Asistencia";
-              cAsist++;
+              estatus = "Asistencia"; cAsist++;
             } else {
-              estatus = "Retardo";
-              cRet++;
+              estatus = "Retardo"; cRet++;
             }
             obs = `Reloj: ${entRaw}${salRaw && salRaw !== '0:00' ? ' - ' + salRaw : ''}`;
           } else {
@@ -2294,7 +2560,287 @@
     }
 
     // ==========================================
-    // PESTAÑA 3: MATRÍCULA (LAYOUT NUEVO PADRE/MADRE + INCONSISTENCIAS)
+    // PESTAÑA 3: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS
+    // ==========================================
+    function cambiarSubTabBoletas(sub) {
+      document.getElementById("subvista-boletas-vista").classList.toggle("hidden", sub !== "vista");
+      document.getElementById("subvista-boletas-bitacora").classList.toggle("hidden", sub !== "bitacora");
+
+      document.getElementById("btnBolTabVista").className = sub === "vista"
+        ? "px-3.5 py-2 text-xs font-bold bg-blue-600 text-white"
+        : "px-3.5 py-2 text-xs font-bold text-slate-600 dark:text-slate-300";
+      document.getElementById("btnBolTabBitacora").className = sub === "bitacora"
+        ? "px-3.5 py-2 text-xs font-bold bg-blue-600 text-white"
+        : "px-3.5 py-2 text-xs font-bold text-slate-600 dark:text-slate-300";
+
+      if (sub === "bitacora") cargarBitacoraEnvios();
+    }
+
+    async function inicializarModuloBoletas() {
+      if (matriculaCache.length === 0) {
+        const data = await apiCall({ action: "listarMatricula", correoSolicitante: usuarioActual.correo });
+        if (data.success) matriculaCache = data.alumnos || [];
+      }
+      filtrarSelectorAlumnosBoleta();
+    }
+
+    function filtrarSelectorAlumnosBoleta() {
+      const amb = document.getElementById("bol-filtro-amb").value;
+      const vigentes = matriculaCache
+        .filter(a => a.estatus === "vigente" && (amb === "TODOS" || a.ambiente === amb))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+      const sel = document.getElementById("bol-select-alumno");
+      sel.innerHTML = vigentes.map(a =>
+        `<option value="${a.id}">${a.nombre} (${a.ambiente} • ID: ${a.id})</option>`
+      ).join('');
+
+      if (vigentes.length > 0) {
+        cargarVistaPreviaBoleta();
+      } else {
+        document.getElementById("contenedor-boleta-preview").innerHTML =
+          `<p class="text-center text-slate-400 text-sm py-8">No hay alumnos vigentes en este ambiente.</p>`;
+      }
+    }
+
+    async function cargarVistaPreviaBoleta() {
+      const idAlumno = document.getElementById("bol-select-alumno").value;
+      const periodo = document.getElementById("bol-select-periodo").value;
+      if (!idAlumno) return;
+
+      const cont = document.getElementById("contenedor-boleta-preview");
+      cont.innerHTML = `<p class="text-center text-slate-500 text-sm py-10">Generando vista previa de boleta consolidada...</p>`;
+
+      const res = await apiCall({ action: "obtenerDatosBoleta", idAlumno, periodo });
+      if (!res.success) {
+        cont.innerHTML = `<p class="text-center text-red-500 text-sm py-8">${res.message}</p>`;
+        return;
+      }
+
+      boletaActualData = res.boleta;
+      const b = boletaActualData;
+      const al = b.alumno;
+      const asis = b.asistencias;
+      const maestrasTxt = b.maestras.length ? b.maestras.join(" / ") : "Dirección Académica";
+      const tutoresTxt = al.correosTutores.length ? al.correosTutores.join(", ") : "Sin correos registrados";
+
+      const bloquesCampos = b.camposFormativos.map(cf => `
+        <div class="mb-5">
+          <div class="bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-t-lg uppercase tracking-wide">
+            Campo Formativo: ${cf.campo}
+          </div>
+          <div class="overflow-x-auto border border-t-0 border-slate-300 rounded-b-lg">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-slate-100 text-slate-700 uppercase">
+                <tr>
+                  <th class="px-3 py-2 border-b border-slate-300">Materia</th>
+                  <th class="px-3 py-2 border-b border-slate-300 text-center">Avance</th>
+                  <th class="px-3 py-2 border-b border-slate-300 text-center">Nivel (1-4)</th>
+                  <th class="px-3 py-2 border-b border-slate-300">Nivel de Logro Montessori</th>
+                  <th class="px-3 py-2 border-b border-slate-300">Observaciones del Docente</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${cf.materias.map(m => `
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-slate-900">${m.materia}</td>
+                    <td class="px-3 py-2 text-center">${m.evaluados}/${m.totalIndicadores}</td>
+                    <td class="px-3 py-2 text-center font-extrabold text-blue-700">${m.promedio > 0 ? m.promedio : '-'}</td>
+                    <td class="px-3 py-2 font-medium">${m.nivelDesempeno}</td>
+                    <td class="px-3 py-2 text-slate-600">${m.observacionesUnidas || '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join('');
+
+      cont.innerHTML = `
+        <div class="border-b-4 border-blue-900 pb-4 mb-5 flex flex-wrap justify-between items-start gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-blue-700">Sistema Educativo Montessori</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">BOLETA DE EVALUACIÓN</h2>
+            <p class="text-xs text-slate-500">Ciclo Escolar ${b.ciclo} • <strong>${b.periodo} Trimestre</strong></p>
+          </div>
+          <div class="text-right text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <div class="font-bold text-slate-700">Destinatarios de envío:</div>
+            <div class="text-emerald-700 font-semibold">${tutoresTxt}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 text-xs">
+          <div><span class="text-slate-500">Alumno:</span> <strong class="text-slate-900">${al.nombre}</strong></div>
+          <div><span class="text-slate-500">ID Matrícula:</span> <strong class="text-slate-900">${al.id}</strong></div>
+          <div><span class="text-slate-500">Grado SEP:</span> <strong class="text-slate-900">${al.grado}</strong></div>
+          <div><span class="text-slate-500">Ambiente Montessori:</span> <strong class="text-blue-800">${al.ambiente}</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">Guías / Maestras:</span> <strong class="text-slate-900">${maestrasTxt}</strong></div>
+        </div>
+
+        ${bloquesCampos || '<div class="p-6 text-center text-sm text-slate-400 border border-dashed rounded-xl mb-5">Aún no hay evaluaciones registradas para este trimestre.</div>'}
+
+        <div class="mt-6">
+          <div class="bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-t-lg uppercase tracking-wide">
+            Control de Asistencia y Puntualidad (${b.periodo} Trimestre)
+          </div>
+          <div class="grid grid-cols-4 border border-t-0 border-slate-300 rounded-b-lg text-center divide-x divide-slate-200">
+            <div class="p-3">
+              <div class="text-[11px] text-slate-500 font-semibold">Asistencias</div>
+              <div class="text-lg font-extrabold text-green-700">${asis.Asistencia}</div>
+            </div>
+            <div class="p-3">
+              <div class="text-[11px] text-slate-500 font-semibold">Retardos</div>
+              <div class="text-lg font-extrabold text-amber-600">${asis.Retardo}</div>
+            </div>
+            <div class="p-3">
+              <div class="text-[11px] text-slate-500 font-semibold">Faltas</div>
+              <div class="text-lg font-extrabold text-red-600">${asis.Falta}</div>
+            </div>
+            <div class="p-3">
+              <div class="text-[11px] text-slate-500 font-semibold">Justificadas</div>
+              <div class="text-lg font-extrabold text-blue-700">${asis.Justificada}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-3 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap justify-between gap-2">
+          <span><strong>Escala Montessori:</strong> 1: Enseñado/Presentado • 2: En práctica • 3: Explica proceso • 4: Explica y reflexiona</span>
+          <span>Con enlace de confirmación de descarga incluido al enviar</span>
+        </div>
+      `;
+    }
+
+    async function enviarBoletaActual(idAlumnoOverride = null, periodoOverride = null) {
+      const idAlumno = idAlumnoOverride || document.getElementById("bol-select-alumno").value;
+      const periodo = periodoOverride || document.getElementById("bol-select-periodo").value;
+      if (!idAlumno) return alert("Selecciona un alumno.");
+
+      if (!confirm(`¿Generar PDF oficial y enviar la boleta del ${periodo} Trimestre por correo a los tutores?`)) return;
+
+      const btn = document.getElementById("btnEnviarBoleta");
+      btn.textContent = "Generando PDF y enviando..."; btn.disabled = true;
+
+      try {
+        const res = await apiCall({
+          action: "enviarBoletaAlumno",
+          correoSolicitante: usuarioActual.correo,
+          idAlumno: idAlumno,
+          periodo: periodo
+        });
+
+        if (res.success) {
+          alert(`✅ ${res.message}\n\nToken de seguimiento: ${res.token}`);
+          cargarBitacoraEnvios();
+        } else {
+          alert("⚠️ " + res.message);
+        }
+      } catch (e) {
+        alert("Error de red al enviar la boleta.");
+      } finally {
+        btn.textContent = "✉ Enviar Boleta a Tutores"; btn.disabled = false;
+      }
+    }
+
+    async function cargarBitacoraEnvios() {
+      const tbody = document.getElementById("tbody-envios");
+      tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Consultando bitácora de envíos y descargas...</td></tr>`;
+
+      const res = await apiCall({ action: "listarRegistroEnvios", correoSolicitante: usuarioActual.correo });
+      if (!res.success) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-red-500">${res.message}</td></tr>`;
+        return;
+      }
+
+      enviosCache = res.envios || [];
+      renderBitacoraEnvios();
+    }
+
+    function resetPagEnvios() { pagEnvios = 1; renderBitacoraEnvios(); }
+    function irPagEnvios(p) { pagEnvios = p; renderBitacoraEnvios(); }
+
+    function renderBitacoraEnvios() {
+      const txt = (document.getElementById("buscador-envios").value || "").toLowerCase();
+      const estFiltro = document.getElementById("filtro-estatus-envio").value;
+      const pageSize = Number(document.getElementById("pag-size-envios").value);
+
+      const totEnviados = enviosCache.length;
+      const totDescargados = enviosCache.filter(x => x.estatus === "Descargado").length;
+      const totPendientes = totEnviados - totDescargados;
+      const totAperturas = enviosCache.reduce((acc, x) => acc + (x.contadorDescargas || 0), 0);
+
+      document.getElementById("resumen-bitacora-boletas").innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Boletas Enviadas</span>
+          <span class="text-lg font-extrabold text-blue-600">${totEnviados}</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Confirmadas / Descargadas</span>
+          <span class="text-lg font-extrabold text-green-600">${totDescargados}</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Sin Descargar Aún</span>
+          <span class="text-lg font-extrabold text-amber-600">${totPendientes}</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Total Descargas</span>
+          <span class="text-lg font-extrabold text-indigo-600">${totAperturas}</span>
+        </div>
+      `;
+
+      const filtrados = enviosCache.filter(e => {
+        if (estFiltro !== "TODOS" && e.estatus !== estFiltro) return false;
+        if (txt && !e.nombreAlumno.toLowerCase().includes(txt) && !e.correosDestino.toLowerCase().includes(txt) && !e.token.toLowerCase().includes(txt)) return false;
+        return true;
+      });
+
+      const totalPags = Math.max(1, Math.ceil(filtrados.length / pageSize));
+      if (pagEnvios > totalPags) pagEnvios = totalPags;
+      const pagina = filtrados.slice((pagEnvios - 1) * pageSize, pagEnvios * pageSize);
+
+      const tbody = document.getElementById("tbody-envios");
+      if (pagina.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Aún no hay boletas enviadas con estos filtros.</td></tr>`;
+      } else {
+        tbody.innerHTML = pagina.map(e => {
+          const descargado = e.estatus === "Descargado";
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 text-xs whitespace-nowrap font-medium">${e.fechaEnvio}</td>
+              <td class="px-4 py-3">
+                <div class="font-bold text-slate-900 dark:text-white">${e.nombreAlumno}</div>
+                <div class="text-[11px] text-slate-400">${e.ambiente} • Token: <span class="font-mono">${e.token}</span></div>
+              </td>
+              <td class="px-4 py-3 font-bold text-xs">${e.periodo}</td>
+              <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${e.correosDestino}</td>
+              <td class="px-4 py-3">
+                ${descargado
+                  ? `<span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300">✓ Descargado (${e.contadorDescargas}x)</span>`
+                  : `<span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">✉ Enviado (Pendiente)</span>`
+                }
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-500">${e.fechaDescarga || '-'}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                ${e.urlPdf ? `<a href="${e.urlPdf}" target="_blank" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Ver PDF</a>` : ''}
+                <button onclick="enviarBoletaActual('${e.idAlumno}', '${e.periodo}')" class="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline">Reenviar</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderControlesPaginacion("pag-controls-envios", filtrados.length, pagEnvios, pageSize, "irPagEnvios");
+    }
+
+    function exportarBitacoraEnviosCSV() {
+      const filas = ["Token,Fecha_Envio,ID_Alumno,Alumno,Ambiente,Periodo,Correos_Destino,Estatus,Fecha_Descarga,Total_Descargas,URL_PDF"];
+      enviosCache.forEach(e => {
+        filas.push([e.token, e.fechaEnvio, e.idAlumno, e.nombreAlumno, e.ambiente, e.periodo, e.correosDestino, e.estatus, e.fechaDescarga, e.contadorDescargas, e.urlPdf].map(escaparCSV).join(","));
+      });
+      descargarCSVTexto("Bitacora_Envios_Boletas.csv", filas.join("\n"));
+    }
+
+    // ==========================================
+    // PESTAÑA 4: MATRÍCULA (LAYOUT NUEVO PADRE/MADRE + INCONSISTENCIAS)
     // ==========================================
     async function cargarMatricula() {
       const tbody = document.getElementById("tabla-matricula");
@@ -2430,7 +2976,7 @@
       else alert(res.message);
     }
 
-    // --- CSV MATRÍCULA (SOPORTA NUEVO LAYOUT + DETECTOR VISUAL DE INCONSISTENCIAS) ---
+    // --- CSV MATRÍCULA ---
     function abrirModalImportar() {
       registrosCSVListos = [];
       matriculaInconsistencias = [];
@@ -2476,9 +3022,8 @@
           h.toLowerCase().replace(/\s+/g, " ").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         );
 
-        // Si el usuario subió el reporte del reloj checador aquí por error, avisarle claramente
         if (headers.some(h => h.includes("apellido")) && !headers.some(h => h === "id" || h.includes("id_alumno"))) {
-          return alert("⚠️ Este archivo parece ser el Reporte de Asistencias del Reloj Checador (contiene columna 'Apellidos').\n\nPor favor súbelo desde la pestaña 'Asistencias' usando el botón '↑ Importar Reporte Reloj (CSV)'.");
+          return alert("⚠️ Este archivo es el Reporte de Asistencias del Reloj Checador. Súbelo desde la pestaña 'Asistencias' en el botón '↑ Importar Reporte Reloj (CSV)'.");
         }
 
         const idxId = headers.findIndex(h => h === "id" || h.includes("id_alumno"));
@@ -2656,7 +3201,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 4: MAESTRAS Y AMBIENTES (3 SUB-PESTAÑAS PAGINADAS)
+    // PESTAÑA 5: MAESTRAS Y AMBIENTES
     // ==========================================
     function cambiarSubTabMaestras(sub) {
       ["personal", "ambientes", "grados"].forEach(s => {
@@ -2868,7 +3413,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 5: PLANTILLA DE APRENDIZAJES (PAGINADA EN 10 + CARGA POR LOTES)
+    // PESTAÑA 6: PLANTILLA DE APRENDIZAJES
     // ==========================================
     async function cargarPlantillas() {
       const tbody = document.getElementById("tabla-plantillas");
@@ -2981,8 +3526,7 @@
     function descargarPlantillaAprendizajesCSV() {
       descargarCSVTexto("Plantilla_Aprendizajes_Montessori.csv", [
         "ID_Aprendizaje,Ambiente,Periodo,Materia,Tema,Aprendizaje_Esperado,Campo_Formativo",
-        "T1-BIO-1ER-001,TALLER 1,1ER,Biología,El precámbrico,Descubre la formación de los primeros mares,Saberes y pensamiento científico",
-        "T2-GEO-1ER-003,TALLER 2,1ER,Geografía,El sistema solar,Identifica los planetas del sistema solar,Ética naturaleza y sociedades"
+        "T1-BIO-1ER-001,TALLER 1,1ER,Biología,El precámbrico,Descubre la formación de los primeros mares,Saberes y pensamiento científico"
       ].join("\n"));
     }
 
@@ -3067,7 +3611,7 @@
           const bloque = plantillasCSVListas.slice(i, i + TAMANO_LOTE);
 
           btn.textContent = `Subiendo lote ${loteActual} de ${totalLotes}...`;
-          resumen.innerHTML = `⏳ Guardando bloque <strong>${loteActual} de ${totalLotes}</strong> (${Math.min(i + TAMANO_LOTE, total)} de ${total} aprendizajes)...`;
+          resumen.innerHTML = `⏳ Guardando bloque <strong>${loteActual} de ${totalLotes}</strong>...`;
 
           const res = await apiCall({
             action: "importarAprendizajesMasivo",
@@ -3077,7 +3621,6 @@
 
           if (!res.success) {
             alert(`Error en el lote ${loteActual}: ${res.message}`);
-            btn.textContent = "Reintentar Importación";
             btn.disabled = false;
             return;
           }
