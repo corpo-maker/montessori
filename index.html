@@ -2997,28 +2997,64 @@
       ].join("\n"));
     }
 
-    function parsearLineaCSV(linea, separador) {
-      const resultado = [];
-      let actual = "", enComillas = false;
-      for (let i = 0; i < linea.length; i++) {
-        const ch = linea[i];
-        if (ch === '"') enComillas = !enComillas;
-        else if (ch === separador && !enComillas) { resultado.push(actual.trim()); actual = ""; }
-        else actual += ch;
+    function parsearCSVCompleto(texto, separador) {
+      const filas = [];
+      let filaActual = [];
+      let campoActual = "";
+      let enComillas = false;
+
+      for (let i = 0; i < texto.length; i++) {
+        const ch = texto[i];
+        const sig = texto[i + 1];
+
+        if (ch === '"') {
+          if (enComillas && sig === '"') {
+            campoActual += '"';
+            i++;
+          } else {
+            enComillas = !enComillas;
+          }
+        } else if (ch === separador && !enComillas) {
+          filaActual.push(campoActual.trim());
+          campoActual = "";
+        } else if ((ch === "\r" || ch === "\n") && !enComillas) {
+          if (ch === "\r" && sig === "\n") i++;
+          filaActual.push(campoActual.trim());
+          if (filaActual.some(c => c !== "")) {
+            filas.push(filaActual);
+          }
+          filaActual = [];
+          campoActual = "";
+        } else {
+          campoActual += ch;
+        }
       }
-      resultado.push(actual.trim());
-      return resultado;
+
+      if (campoActual !== "" || filaActual.length > 0) {
+        filaActual.push(campoActual.trim());
+        if (filaActual.some(c => c !== "")) {
+          filas.push(filaActual);
+        }
+      }
+      return filas;
+    }
+
+    function parsearLineaCSV(linea, separador) {
+      const res = parsearCSVCompleto(linea, separador);
+      return res.length > 0 ? res[0] : [];
     }
 
     function previsualizarCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
       leerArchivoTextoInteligente(file, function(texto) {
-        const lineas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
-        if (lineas.length < 2) return alert("El archivo CSV está vacío.");
+        const primeraMuestra = texto.slice(0, 500);
+        const separador = (primeraMuestra.match(/;/g) || []).length > (primeraMuestra.match(/,/g) || []).length ? ";" : ",";
+        const filas = parsearCSVCompleto(texto, separador);
 
-        const separador = lineas[0].includes(";") ? ";" : ",";
-        const headers = parsearLineaCSV(lineas[0], separador).map(h =>
+        if (filas.length < 2) return alert("El archivo CSV está vacío.");
+
+        const headers = filas[0].map(h =>
           h.toLowerCase().replace(/\s+/g, " ").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         );
 
@@ -3047,11 +3083,11 @@
         matriculaInconsistencias = [];
         const idsVistos = new Set();
 
-        for (let i = 1; i < lineas.length; i++) {
-          const cols = parsearLineaCSV(lineas[i], separador);
+        for (let i = 1; i < filas.length; i++) {
+          const cols = filas[i];
           let idRaw = (cols[idxId] || "").trim().replace(/\.0$/, "");
           const nombre = (cols[idxNom] || "").trim().replace(/\s+/g, " ").toUpperCase();
-          const grado = (cols[idxGrado] || "").trim().toUpperCase();
+          const grado = (cols[idxGrado] || "").trim().replace(/\s+/g, " ").toUpperCase();
 
           if (!idRaw && !nombre && !grado) continue;
 
