@@ -8,6 +8,22 @@
   <script>
     tailwind.config = { darkMode: 'class' }
   </script>
+  <style>
+    /* Estilo diagonal sombreada para fines de semana tipo libro de asistencia */
+    .weekend-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(148, 163, 184, 0.22),
+        rgba(148, 163, 184, 0.22) 3px,
+        transparent 3px,
+        transparent 6px
+      );
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 transition-colors duration-200">
 
@@ -52,7 +68,7 @@
   <!-- SECCIÓN 2: DASHBOARD PRINCIPAL -->
   <!-- ========================================== -->
   <div id="dashboard-section" class="hidden min-h-screen flex flex-col">
-    <header class="bg-white dark:bg-slate-900 shadow-sm border-b border-transparent dark:border-slate-800 px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-3 sticky top-0 z-20">
+    <header class="no-print bg-white dark:bg-slate-900 shadow-sm border-b border-transparent dark:border-slate-800 px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-3 sticky top-0 z-20">
       <div class="flex items-center gap-2 sm:gap-3">
         <h2 class="text-lg sm:text-xl font-bold text-blue-700 dark:text-blue-400">Sistema Montessori</h2>
         <span id="userRoleBadge" class="text-xs bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-2.5 py-0.5 rounded-full font-semibold"></span>
@@ -69,7 +85,7 @@
     </header>
 
     <!-- BARRA DE PESTAÑAS PRINCIPALES (RBAC) -->
-    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6">
+    <nav class="no-print bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6">
       <div class="max-w-7xl mx-auto flex gap-2 overflow-x-auto">
         <button id="tab-evaluaciones" onclick="cambiarTab('evaluaciones')"
           class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 whitespace-nowrap">
@@ -78,6 +94,10 @@
         <button id="tab-asistencias" onclick="cambiarTab('asistencias')"
           class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
           Asistencias
+        </button>
+        <button id="tab-reporte-global" onclick="cambiarTab('reporte-global')"
+          class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
+          Reporte Global
         </button>
         <button id="tab-boletas" onclick="cambiarTab('boletas')"
           class="tab-btn hidden px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
@@ -250,31 +270,104 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 2: ASISTENCIAS (PASE DIARIO + RESUMEN MENSUAL + RELOJ) -->
+    <!-- PESTAÑA 2: ASISTENCIAS (HOJA MENSUAL TIPO LIBRO + PASE DIARIO + RELOJ) -->
     <!-- ========================================== -->
     <main id="vista-asistencias" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
-      <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
+      <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
         <div>
-          <h3 class="text-xl sm:text-2xl font-bold">Asistencias y Reloj Checador</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pase de lista diario, resumen mensual de puntualidad e importación desde reloj (08:20 AM)</p>
+          <h3 class="text-xl sm:text-2xl font-bold">Control de Asistencia</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Hoja mensual tipo libro oficial por ambiente, pase diario rápido o importación de reloj checador</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Selector Sub-vista Diario vs Resumen Mensual -->
+          <!-- Selector Sub-vista Hoja Mensual vs Pase Diario -->
           <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
-            <button id="btnAsisModoDiario" onclick="cambiarModoAsistencias('diario')" class="px-3 py-1.5 text-xs font-bold bg-blue-600 text-white">📋 Pase Diario</button>
-            <button id="btnAsisModoMensual" onclick="cambiarModoAsistencias('mensual')" class="px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">📊 Resumen Mensual</button>
+            <button id="btnAsisModoHoja" onclick="cambiarModoAsistencias('hoja')" class="px-3 py-1.5 text-xs font-bold bg-blue-600 text-white">📒 Hoja Mensual (Libro)</button>
+            <button id="btnAsisModoDiario" onclick="cambiarModoAsistencias('diario')" class="px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">📋 Pase Diario</button>
           </div>
           <button id="btnExportAsisAdmin" onclick="exportarAsistenciasCSV()" class="hidden text-xs bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg font-semibold">
             ↓ Descargar Historial (Admin)
           </button>
           <button id="btnImportarReloj" onclick="abrirModalImportarReloj()" class="hidden text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg font-semibold shadow-sm">
-            ↑ Importar Reporte Reloj (CSV)
+            ↑ Importar Reloj (CSV)
           </button>
         </div>
       </div>
 
-      <!-- SUB-VISTA A: PASE DE LISTA DIARIO -->
-      <section id="subvista-asistencias-diario">
+      <!-- SUB-VISTA A: HOJA MENSUAL TIPO LIBRO OFICIAL (POR AMBIENTE PARA MAESTRAS) -->
+      <section id="subvista-asistencias-hoja">
+        <!-- Barra de control superior + Encabezado tipo libro (MES / DÍAS H.) -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-4 flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ambiente / Grupo</label>
+              <select id="hoja-filtro-amb" onchange="renderHojaMensualLibro()"
+                class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-bold text-blue-700 dark:text-blue-300">
+                <option value="TODOS">Todos los Asignados</option>
+                <option value="TALLER 1">TALLER 1</option>
+                <option value="TALLER 2">TALLER 2</option>
+                <option value="TALLER 3">TALLER 3</option>
+                <option value="CNA">CNA</option>
+                <option value="CNB">CNB</option>
+                <option value="CI">CI</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Mes del Registro</label>
+              <input type="month" id="hoja-mes-selector" onchange="cargarHojaMensualLibro()"
+                class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm font-bold">
+            </div>
+
+            <!-- Recuadros estilo formato físico: DÍAS H. y A. MEDIA -->
+            <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1">
+              <div class="text-center pr-2 border-r border-slate-300 dark:border-slate-700">
+                <span class="block text-[9px] font-bold uppercase text-slate-400">Días H.</span>
+                <span id="hoja-dias-habiles" class="text-sm font-extrabold text-slate-800 dark:text-white">0</span>
+              </div>
+              <div class="text-center pl-1">
+                <span class="block text-[9px] font-bold uppercase text-slate-400">A. Media</span>
+                <span id="hoja-asistencia-media" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">0.0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button onclick="exportarHojaMensualCSV()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3 py-2 rounded-lg font-semibold">
+              ↓ Exportar Hoja (.csv)
+            </button>
+            <button onclick="window.print()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3 py-2 rounded-lg font-semibold">
+              🖨 Imprimir Lista
+            </button>
+            <button onclick="guardarHojaMensualLibro()" id="btnGuardarHojaMensual" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold shadow-sm">
+              💾 Guardar Hoja Mensual <span id="badge-cambios-hoja" class="hidden ml-1 bg-white/25 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Leyenda interactiva para la maestra -->
+        <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-lg px-3.5 py-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-bold text-blue-900 dark:text-blue-200">Toca cada cuadro para alternar:</span>
+            <span class="inline-flex items-center gap-1 font-bold text-green-700 dark:text-green-400"><span class="w-5 h-5 inline-flex items-center justify-center rounded bg-green-100 dark:bg-green-900/60 border border-green-400">•</span> Asistencia</span>
+            <span class="inline-flex items-center gap-1 font-bold text-red-600 dark:text-red-400"><span class="w-5 h-5 inline-flex items-center justify-center rounded bg-red-100 dark:bg-red-900/60 border border-red-400">/</span> Falta</span>
+            <span class="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400"><span class="w-5 h-5 inline-flex items-center justify-center rounded bg-amber-100 dark:bg-amber-900/60 border border-amber-400">R</span> Retardo</span>
+            <span class="inline-flex items-center gap-1 font-bold text-blue-600 dark:text-blue-400"><span class="w-5 h-5 inline-flex items-center justify-center rounded bg-blue-100 dark:bg-blue-900/60 border border-blue-400">J</span> Justificada</span>
+          </div>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Tip: Haz clic en el número del día arriba para marcar a todo el grupo con <strong>•</strong></span>
+        </div>
+
+        <!-- Cuadrícula Estilo Libro Oficial de Asistencia (Días 1 a 31 + Totales A / I) -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-300 dark:border-slate-700 overflow-x-auto">
+          <table class="w-full border-collapse text-xs select-none" id="tabla-hoja-mensual">
+            <thead id="thead-hoja-mensual" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 uppercase"></thead>
+            <tbody id="tbody-hoja-mensual" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            <tfoot id="tfoot-hoja-mensual" class="bg-slate-100 dark:bg-slate-800 font-bold border-t-2 border-slate-400 dark:border-slate-600"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- SUB-VISTA B: PASE DE LISTA DIARIO -->
+      <section id="subvista-asistencias-diario" class="hidden">
         <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-end justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3 flex-grow">
             <div>
@@ -344,65 +437,94 @@
         </div>
         <div id="pag-controls-asistencias" class="mt-4 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400"></div>
       </section>
-
-      <!-- SUB-VISTA B: RESUMEN MENSUAL DE ASISTENCIAS Y RETARDOS -->
-      <section id="subvista-asistencias-mensual" class="hidden">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-3 flex-grow">
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Mes a Consultar</label>
-              <input type="month" id="mes-resumen-asistencia" onchange="cargarResumenMensualAsistencias()"
-                class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm font-semibold">
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Grado Montessori</label>
-              <select id="filtro-amb-mensual" onchange="renderResumenMensual()"
-                class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
-                <option value="TODOS">Todos los Ambientes</option>
-                <option value="TALLER 1">TALLER 1</option>
-                <option value="TALLER 2">TALLER 2</option>
-                <option value="TALLER 3">TALLER 3</option>
-                <option value="CNA">CNA</option>
-                <option value="CNB">CNB</option>
-                <option value="CI">CI</option>
-              </select>
-            </div>
-            <div class="flex-grow min-w-[180px]">
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Buscar Alumno</label>
-              <input type="text" id="buscador-mensual" oninput="renderResumenMensual()" placeholder="Nombre o ID..."
-                class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm outline-none">
-            </div>
-          </div>
-          <button onclick="exportarResumenMensualCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-semibold">
-            ↓ Descargar Resumen del Mes (.csv)
-          </button>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-xs select-none">
-              <tr>
-                <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Alumno</th>
-                <th class="px-4 py-3">Ambiente</th>
-                <th class="px-4 py-3 text-center text-green-600">Asistencias</th>
-                <th class="px-4 py-3 text-center text-amber-600">Retardos</th>
-                <th class="px-4 py-3 text-center text-red-600">Faltas</th>
-                <th class="px-4 py-3 text-center text-blue-600">Justificadas</th>
-                <th class="px-4 py-3 text-center">% Puntualidad</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-resumen-mensual" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 3: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS -->
+    <!-- PESTAÑA 3: REPORTE GLOBAL POR NIVEL MONTESSORI Y MATERIA -->
+    <!-- ========================================== -->
+    <main id="vista-reporte-global" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
+      <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-bold">Reporte Global por Nivel y Materia</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Avance curricular, promedio grupal (escala 1–4) y distribución por nivel de logro Montessori</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportarReporteGlobalCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-semibold">
+            ↓ Descargar Reporte (.csv)
+          </button>
+          <button onclick="window.print()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3 py-2 rounded-lg font-semibold">
+            🖨 Imprimir
+          </button>
+          <button onclick="cargarReporteGlobal()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg font-semibold">
+            ↻ Actualizar
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjetas Resumen Ejecutivo -->
+      <div id="resumen-kpi-global" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
+
+      <!-- Filtros -->
+      <div class="no-print bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-center gap-3">
+        <select id="rep-filtro-amb" onchange="renderReporteGlobal()"
+          class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
+          <option value="TODOS">Todos los Niveles Montessori</option>
+          <option value="TALLER 1">TALLER 1</option>
+          <option value="TALLER 2">TALLER 2</option>
+          <option value="TALLER 3">TALLER 3</option>
+          <option value="CNA">CNA</option>
+          <option value="CNB">CNB</option>
+          <option value="CI">CI</option>
+        </select>
+
+        <select id="rep-filtro-per" onchange="renderReporteGlobal()"
+          class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 font-semibold text-blue-700 dark:text-blue-300">
+          <option value="1ER" selected>1ER Trimestre</option>
+          <option value="2DO">2DO Trimestre</option>
+          <option value="3ER">3ER Trimestre</option>
+          <option value="TODOS">Todos los Trimestres</option>
+        </select>
+
+        <select id="rep-filtro-campo" onchange="renderReporteGlobal()"
+          class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
+          <option value="TODOS">Todos los Campos Formativos</option>
+          <option value="Lenguajes">Lenguajes</option>
+          <option value="Saberes y pensamiento científico">Saberes y pensamiento científico</option>
+          <option value="Ética, naturaleza y sociedades">Ética, naturaleza y sociedades</option>
+          <option value="De lo humano y lo comunitario">De lo humano y lo comunitario</option>
+        </select>
+
+        <input type="text" id="rep-buscador" oninput="renderReporteGlobal()" placeholder="Buscar materia..."
+          class="flex-grow min-w-[180px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm outline-none">
+      </div>
+
+      <!-- Tabla Consolidada por Nivel y Materia -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-xs select-none">
+            <tr>
+              <th class="px-4 py-3">Nivel Montessori</th>
+              <th class="px-4 py-3">Per.</th>
+              <th class="px-4 py-3">Materia / Campo Formativo</th>
+              <th class="px-4 py-3 text-center">Alumnos Ev.</th>
+              <th class="px-4 py-3">Avance Curricular</th>
+              <th class="px-4 py-3 text-center">Promedio (1-4)</th>
+              <th class="px-4 py-3 text-center" title="1: Presentado">N1</th>
+              <th class="px-4 py-3 text-center" title="2: En práctica">N2</th>
+              <th class="px-4 py-3 text-center" title="3: Explica proceso">N3</th>
+              <th class="px-4 py-3 text-center" title="4: Explica y reflexiona">N4</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-reporte-global" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 4: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS -->
     <!-- ========================================== -->
     <main id="vista-boletas" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
-      <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
+      <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
         <div>
           <h3 class="text-xl sm:text-2xl font-bold">Boletas Oficiales y Seguimiento</h3>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Previsualiza la boleta consolidada, envíala por correo a los tutores y verifica quién ya la descargó</p>
@@ -413,9 +535,8 @@
         </div>
       </div>
 
-      <!-- SUB-VISTA 1: VISTA PREVIA DE BOLETA Y ENVÍO -->
       <section id="subvista-boletas-vista">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div class="no-print bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-end justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3 flex-grow">
             <div>
               <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ambiente</label>
@@ -456,13 +577,11 @@
           </div>
         </div>
 
-        <!-- DOCUMENTO PREVIEW TIPO BOLETA OFICIAL -->
         <div id="contenedor-boleta-preview" class="bg-white text-slate-800 rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 max-w-4xl mx-auto">
           <p class="text-center text-slate-400 text-sm py-10">Selecciona un alumno para previsualizar su boleta oficial...</p>
         </div>
       </section>
 
-      <!-- SUB-VISTA 2: BITÁCORA DE ENVIADOS Y CONFIRMADOS / DESCARGADOS -->
       <section id="subvista-boletas-bitacora" class="hidden">
         <div id="resumen-bitacora-boletas" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
 
@@ -513,7 +632,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 4: MATRÍCULA (ADMIN / DIRECTOR) -->
+    <!-- PESTAÑA 5: MATRÍCULA (ADMIN / DIRECTOR) -->
     <!-- ========================================== -->
     <main id="vista-matricula" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -572,7 +691,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 5: MAESTRAS Y AMBIENTES -->
+    <!-- PESTAÑA 6: MAESTRAS Y AMBIENTES -->
     <!-- ========================================== -->
     <main id="vista-maestras" class="hidden p-4 sm:p-6 flex-grow max-w-6xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
@@ -754,7 +873,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 6: PLANTILLA DE APRENDIZAJES -->
+    <!-- PESTAÑA 7: PLANTILLA DE APRENDIZAJES -->
     <!-- ========================================== -->
     <main id="vista-plantillas" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -1136,6 +1255,7 @@
   </div>
 <!-- FIN PARTE 1 - PEGAR PARTE 2 DEBAJO -->
 
+
   <!-- ========================================== -->
   <!-- SCRIPTS Y LÓGICA (PARTE 2 DE 2) -->
   <!-- ========================================== -->
@@ -1162,15 +1282,19 @@
     let pagDetalle = 1;
     let sortDetalle = { col: 'orden', asc: true };
 
-    // Estado Asistencias & Reloj Checador & Resumen Mensual
+    // Estado Asistencias (Hoja Mensual Libro + Pase Diario + Reloj Checador)
     let asistenciasCache = [];
     let pagAsistencias = 1;
     let sortAsistencias = { col: 'nombre', asc: true };
-    let resumenMensualData = [];
+    let hojaMensualAlumnos = [];
+    let hojaMensualCambios = {}; // key: "idAlumno_dia" -> estatus
     let relojParsedRows = [];
     let relojDateCols = [];
     let relojRegistrosListos = [];
     let relojInconsistencias = [];
+
+    // Estado Reporte Global
+    let reporteGlobalFilas = [];
 
     // Estado Boletas y Bitácora de Envíos
     let boletaActualData = null;
@@ -1252,7 +1376,7 @@
       const mm = String(hoy.getMonth() + 1).padStart(2, '0');
       const dd = String(hoy.getDate()).padStart(2, '0');
       document.getElementById("fecha-asistencia").value = `${yyyy}-${mm}-${dd}`;
-      document.getElementById("mes-resumen-asistencia").value = `${yyyy}-${mm}`;
+      document.getElementById("hoja-mes-selector").value = `${yyyy}-${mm}`;
 
       try {
         const guardada = localStorage.getItem(SESSION_KEY);
@@ -1276,7 +1400,7 @@
       }));
     }
 
-    // --- UTILIDADES RED, CSV Y PAGINACIÓN ---
+    // --- UTILIDADES RED, CSV RFC-4180 Y PAGINACIÓN ---
     function bufferToBase64url(buffer) {
       const bytes = new Uint8Array(buffer);
       let str = '';
@@ -1333,6 +1457,53 @@
     function escaparCSV(val) {
       const str = (val === null || val === undefined) ? "" : String(val);
       return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function parsearCSVCompleto(texto, separador) {
+      const filas = [];
+      let filaActual = [];
+      let campoActual = "";
+      let enComillas = false;
+
+      for (let i = 0; i < texto.length; i++) {
+        const ch = texto[i];
+        const sig = texto[i + 1];
+
+        if (ch === '"') {
+          if (enComillas && sig === '"') {
+            campoActual += '"';
+            i++;
+          } else {
+            enComillas = !enComillas;
+          }
+        } else if (ch === separador && !enComillas) {
+          filaActual.push(campoActual.trim());
+          campoActual = "";
+        } else if ((ch === "\r" || ch === "\n") && !enComillas) {
+          if (ch === "\r" && sig === "\n") i++;
+          filaActual.push(campoActual.trim());
+          if (filaActual.some(c => c !== "")) {
+            filas.push(filaActual);
+          }
+          filaActual = [];
+          campoActual = "";
+        } else {
+          campoActual += ch;
+        }
+      }
+
+      if (campoActual !== "" || filaActual.length > 0) {
+        filaActual.push(campoActual.trim());
+        if (filaActual.some(c => c !== "")) {
+          filas.push(filaActual);
+        }
+      }
+      return filas;
+    }
+
+    function parsearLineaCSV(linea, separador) {
+      const res = parsearCSVCompleto(linea, separador);
+      return res.length > 0 ? res[0] : [];
     }
 
     function normalizarTextoClave(str) {
@@ -1496,7 +1667,7 @@
     function cambiarTab(tab) {
       if (usuarioActual) guardarSesionLocal(usuarioActual, tab);
 
-      ["vista-alumnos", "vista-evaluador", "vista-asistencias", "vista-boletas", "vista-matricula", "vista-maestras", "vista-plantillas"].forEach(id => {
+      ["vista-alumnos", "vista-evaluador", "vista-asistencias", "vista-reporte-global", "vista-boletas", "vista-matricula", "vista-maestras", "vista-plantillas"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1515,7 +1686,10 @@
         cargarAlumnos();
       } else if (tab === "asistencias") {
         document.getElementById("vista-asistencias").classList.remove("hidden");
-        cargarAsistenciasDia();
+        cargarHojaMensualLibro();
+      } else if (tab === "reporte-global") {
+        document.getElementById("vista-reporte-global").classList.remove("hidden");
+        cargarReporteGlobal();
       } else if (tab === "boletas") {
         document.getElementById("vista-boletas").classList.remove("hidden");
         inicializarModuloBoletas();
@@ -1930,106 +2104,310 @@
     }
 
     // ==========================================
-    // PESTAÑA 2: ASISTENCIAS (PASE DIARIO + RESUMEN MENSUAL + RELOJ)
+    // PESTAÑA 2A: HOJA MENSUAL TIPO LIBRO OFICIAL (POR AMBIENTE PARA MAESTRAS)
     // ==========================================
     function cambiarModoAsistencias(modo) {
+      document.getElementById("subvista-asistencias-hoja").classList.toggle("hidden", modo !== "hoja");
       document.getElementById("subvista-asistencias-diario").classList.toggle("hidden", modo !== "diario");
-      document.getElementById("subvista-asistencias-mensual").classList.toggle("hidden", modo !== "mensual");
 
+      document.getElementById("btnAsisModoHoja").className = modo === "hoja"
+        ? "px-3 py-1.5 text-xs font-bold bg-blue-600 text-white"
+        : "px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300";
       document.getElementById("btnAsisModoDiario").className = modo === "diario"
         ? "px-3 py-1.5 text-xs font-bold bg-blue-600 text-white"
         : "px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300";
-      document.getElementById("btnAsisModoMensual").className = modo === "mensual"
-        ? "px-3 py-1.5 text-xs font-bold bg-blue-600 text-white"
-        : "px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300";
 
-      if (modo === "mensual") {
-        cargarResumenMensualAsistencias();
-      }
+      if (modo === "hoja") cargarHojaMensualLibro();
+      else cargarAsistenciasDia();
     }
 
-    async function cargarResumenMensualAsistencias() {
-      const tbody = document.getElementById("tbody-resumen-mensual");
-      tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">Calculando estadísticas del mes...</td></tr>`;
+    async function cargarHojaMensualLibro() {
+      const mes = document.getElementById("hoja-mes-selector").value;
+      const tbody = document.getElementById("tbody-hoja-mensual");
+      tbody.innerHTML = `<tr><td colspan="36" class="px-4 py-8 text-center text-slate-500">Cargando cuadrícula mensual del grupo...</td></tr>`;
 
-      const res = await apiCall({ action: "exportarAsistenciasAdmin", correoSolicitante: usuarioActual.correo });
-      const mesBuscado = document.getElementById("mes-resumen-asistencia").value; // YYYY-MM
+      const res = await apiCall({
+        action: "obtenerMatrizAsistenciaMes",
+        mes: mes,
+        correo: usuarioActual.correo,
+        rol: usuarioActual.rol
+      });
 
       if (!res.success) {
-        // Si es maestra sin permiso de exportación global, usar acumulado cargado en memoria
-        resumenMensualData = asistenciasCache.map(a => ({
-          id: a.id, nombre: a.nombre, ambiente: a.ambiente,
-          Asistencia: a.acumulado.Asistencia, Retardo: a.acumulado.Retardo,
-          Falta: a.acumulado.Falta, Justificada: a.acumulado.Justificada
-        }));
-        renderResumenMensual();
+        tbody.innerHTML = `<tr><td colspan="36" class="px-4 py-8 text-center text-red-500">${res.message}</td></tr>`;
         return;
       }
 
-      const conteoPorAlumno = {};
-      asistenciasCache.forEach(a => {
-        conteoPorAlumno[a.id] = {
-          id: a.id, nombre: a.nombre, ambiente: a.ambiente,
-          Asistencia: 0, Retardo: 0, Falta: 0, Justificada: 0
-        };
-      });
+      hojaMensualAlumnos = res.alumnos || [];
+      hojaMensualCambios = {};
+      actualizarBadgeCambiosHoja();
 
-      (res.registros || []).forEach(r => {
-        if (mesBuscado && !r.fecha.startsWith(mesBuscado)) return;
-        const idAl = String(r.idAlumno || "").trim();
-        if (!conteoPorAlumno[idAl]) return;
-        if (conteoPorAlumno[idAl][r.estatus] !== undefined) {
-          conteoPorAlumno[idAl][r.estatus]++;
-        }
-      });
+      // Si es maestra con 1 solo ambiente, seleccionarlo automáticamente
+      const selAmb = document.getElementById("hoja-filtro-amb");
+      if (res.ambientesDisponibles && res.ambientesDisponibles.length === 1) {
+        selAmb.value = res.ambientesDisponibles[0];
+      }
 
-      resumenMensualData = Object.values(conteoPorAlumno);
-      renderResumenMensual();
+      renderHojaMensualLibro();
     }
 
-    function renderResumenMensual() {
-      const amb = document.getElementById("filtro-amb-mensual").value;
-      const txt = (document.getElementById("buscador-mensual").value || "").toLowerCase();
+    function obtenerInfoDiasMes(mesStr) {
+      const [yStr, mStr] = (mesStr || "2026-10").split("-");
+      const anio = Number(yStr);
+      const mes = Number(mStr); // 1..12
+      const totalDias = new Date(anio, mes, 0).getDate();
+      const inicialesDia = ["D", "L", "M", "M", "J", "V", "S"];
+      let dias = [];
+      let habiles = 0;
 
-      const filtrados = resumenMensualData.filter(r => {
-        if (amb !== "TODOS" && r.ambiente !== amb) return false;
-        if (txt && !r.nombre.toLowerCase().includes(txt) && !r.id.toLowerCase().includes(txt)) return false;
-        return true;
-      }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+      for (let d = 1; d <= totalDias; d++) {
+        const fechaObj = new Date(anio, mes - 1, d);
+        const dow = fechaObj.getDay(); // 0 = Dom, 6 = Sab
+        const esFinDeSemana = (dow === 0 || dow === 6);
+        if (!esFinDeSemana) habiles++;
+        dias.push({
+          num: d,
+          letra: inicialesDia[dow],
+          esFinDeSemana: esFinDeSemana,
+          fechaISO: `${yStr}-${mStr}-${String(d).padStart(2, "0")}`
+        });
+      }
+      return { dias, habiles, totalDias };
+    }
 
-      const tbody = document.getElementById("tbody-resumen-mensual");
+    function simboloCeldaLibro(estatus) {
+      if (estatus === "Asistencia") {
+        return `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/60 text-green-700 dark:text-green-300 font-black text-sm">•</span>`;
+      }
+      if (estatus === "Falta") {
+        return `<span class="inline-flex items-center justify-center w-5 h-5 rounded bg-red-100 dark:bg-red-900/60 text-red-600 dark:text-red-300 font-black text-xs">/</span>`;
+      }
+      if (estatus === "Retardo") {
+        return `<span class="inline-flex items-center justify-center w-5 h-5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 font-extrabold text-[11px]">R</span>`;
+      }
+      if (estatus === "Justificada") {
+        return `<span class="inline-flex items-center justify-center w-5 h-5 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-extrabold text-[11px]">J</span>`;
+      }
+      return `<span class="text-slate-300 dark:text-slate-700 text-[10px]">·</span>`;
+    }
+
+    function alternarCeldaHojaMensual(idAlumno, diaNum) {
+      const al = hojaMensualAlumnos.find(x => x.id === idAlumno);
+      if (!al) return;
+      const actual = al.dias[diaNum] || "";
+      const ciclo = {
+        "": "Asistencia",
+        "Asistencia": "Falta",
+        "Falta": "Retardo",
+        "Retardo": "Justificada",
+        "Justificada": "Asistencia"
+      };
+      const siguiente = ciclo[actual] || "Asistencia";
+      al.dias[diaNum] = siguiente;
+      hojaMensualCambios[`${idAlumno}_${diaNum}`] = siguiente;
+      actualizarBadgeCambiosHoja();
+      renderHojaMensualLibro();
+    }
+
+    function marcarColumnaDiaPresente(diaNum) {
+      const amb = document.getElementById("hoja-filtro-amb").value;
+      hojaMensualAlumnos.forEach(al => {
+        if (amb !== "TODOS" && al.ambiente !== amb) return;
+        if (!al.dias[diaNum]) {
+          al.dias[diaNum] = "Asistencia";
+          hojaMensualCambios[`${al.id}_${diaNum}`] = "Asistencia";
+        }
+      });
+      actualizarBadgeCambiosHoja();
+      renderHojaMensualLibro();
+    }
+
+    function actualizarBadgeCambiosHoja() {
+      const cant = Object.keys(hojaMensualCambios).length;
+      const badge = document.getElementById("badge-cambios-hoja");
+      badge.textContent = cant;
+      badge.classList.toggle("hidden", cant === 0);
+    }
+
+    function renderHojaMensualLibro() {
+      const amb = document.getElementById("hoja-filtro-amb").value;
+      const mesStr = document.getElementById("hoja-mes-selector").value;
+      const { dias, habiles } = obtenerInfoDiasMes(mesStr);
+
+      document.getElementById("hoja-dias-habiles").textContent = habiles;
+
+      const filtrados = hojaMensualAlumnos.filter(al => amb === "TODOS" || al.ambiente === amb);
+
+      // Construir THEAD estilo libro oficial (No. Prog | Matrícula | Nombres | 1..31 | A | I)
+      const thead = document.getElementById("thead-hoja-mensual");
+      thead.innerHTML = `
+        <tr class="border-b border-slate-300 dark:border-slate-700 text-[10px]">
+          <th rowspan="2" class="sticky left-0 z-10 bg-slate-100 dark:bg-slate-800 border-r border-slate-300 dark:border-slate-700 px-2 py-2 text-center w-9">No.</th>
+          <th rowspan="2" class="sticky left-9 z-10 bg-slate-100 dark:bg-slate-800 border-r border-slate-300 dark:border-slate-700 px-2 py-2 text-center w-14">Matr.</th>
+          <th rowspan="2" class="sticky left-[5.75rem] z-10 bg-slate-100 dark:bg-slate-800 border-r-2 border-slate-400 dark:border-slate-600 px-3 py-2 text-left min-w-[210px]">Nombres</th>
+          <th colspan="${dias.length}" class="py-1 text-center font-extrabold tracking-widest border-b border-slate-300 dark:border-slate-700 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200">
+            ASISTENCIA DEL MES
+          </th>
+          <th colspan="2" class="py-1 text-center font-extrabold border-l-2 border-slate-400 dark:border-slate-600 border-b border-slate-300 dark:border-slate-700 bg-slate-200/70 dark:bg-slate-800">
+            TOTAL
+          </th>
+        </tr>
+        <tr class="border-b-2 border-slate-400 dark:border-slate-600 text-[10px]">
+          ${dias.map(d => d.esFinDeSemana
+            ? `<th class="w-7 py-1 text-center border-r border-slate-200 dark:border-slate-700 weekend-hatch text-slate-400" title="Fin de semana">${d.num}<br><span class="text-[8px]">${d.letra}</span></th>`
+            : `<th onclick="marcarColumnaDiaPresente(${d.num})" title="Clic para marcar • a todo el grupo en el día ${d.num}"
+                class="w-7 py-1 text-center border-r border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+                <span class="font-extrabold">${d.num}</span><br><span class="text-[8px] text-slate-400">${d.letra}</span>
+              </th>`
+          ).join('')}
+          <th class="w-10 py-1 text-center border-l-2 border-slate-400 dark:border-slate-600 border-r border-slate-300 dark:border-slate-700 text-green-700 dark:text-green-400 font-extrabold" title="Total Asistencias (Incluye Retardos)">A</th>
+          <th class="w-10 py-1 text-center text-red-600 dark:text-red-400 font-extrabold" title="Total Inasistencias">I</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById("tbody-hoja-mensual");
+      const tfoot = document.getElementById("tfoot-hoja-mensual");
+
       if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">Sin registros para el mes seleccionado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${dias.length + 5}" class="px-4 py-8 text-center text-slate-500">No hay alumnos inscritos en este ambiente.</td></tr>`;
+        tfoot.innerHTML = "";
+        document.getElementById("hoja-asistencia-media").textContent = "0.0";
         return;
       }
 
-      tbody.innerHTML = filtrados.map(r => {
-        const diasPresentes = r.Asistencia + r.Retardo;
-        const pctPuntualidad = diasPresentes > 0 ? Math.round((r.Asistencia / diasPresentes) * 100) : 100;
+      let granTotalA = 0;
+      let granTotalI = 0;
+      let sumaPorDia = {};
+      dias.forEach(d => { sumaPorDia[d.num] = 0; });
+
+      tbody.innerHTML = filtrados.map((al, idx) => {
+        let totA = 0;
+        let totI = 0;
+
+        const celdasDias = dias.map(d => {
+          if (d.esFinDeSemana) {
+            return `<td class="border-r border-slate-200 dark:border-slate-800 weekend-hatch"></td>`;
+          }
+          const est = al.dias[d.num] || "";
+          if (est === "Asistencia" || est === "Retardo" || est === "Justificada") {
+            totA++;
+            sumaPorDia[d.num]++;
+          } else if (est === "Falta") {
+            totI++;
+          }
+          const modificado = hojaMensualCambios[`${al.id}_${d.num}`] ? "ring-1 ring-inset ring-blue-400" : "";
+          return `
+            <td onclick="alternarCeldaHojaMensual('${al.id}', ${d.num})"
+              class="border-r border-slate-200 dark:border-slate-800 text-center py-1 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-950/40 ${modificado}">
+              ${simboloCeldaLibro(est)}
+            </td>
+          `;
+        }).join('');
+
+        granTotalA += totA;
+        granTotalI += totI;
+
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-            <td class="px-4 py-2.5 font-bold">${r.id}</td>
-            <td class="px-4 py-2.5 font-medium">${r.nombre}</td>
-            <td class="px-4 py-2.5"><span class="text-xs font-bold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">${r.ambiente}</span></td>
-            <td class="px-4 py-2.5 text-center font-bold text-green-600">${r.Asistencia}</td>
-            <td class="px-4 py-2.5 text-center font-bold text-amber-600">${r.Retardo}</td>
-            <td class="px-4 py-2.5 text-center font-bold text-red-600">${r.Falta}</td>
-            <td class="px-4 py-2.5 text-center font-bold text-blue-600">${r.Justificada}</td>
-            <td class="px-4 py-2.5 text-center font-bold text-xs">${pctPuntualidad}%</td>
+            <td class="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-300 dark:border-slate-700 px-2 py-1.5 text-center font-semibold text-slate-500">${idx + 1}.-</td>
+            <td class="sticky left-9 z-10 bg-white dark:bg-slate-900 border-r border-slate-300 dark:border-slate-700 px-2 py-1.5 text-center font-bold text-slate-600 dark:text-slate-300">${al.id}</td>
+            <td class="sticky left-[5.75rem] z-10 bg-white dark:bg-slate-900 border-r-2 border-slate-400 dark:border-slate-600 px-3 py-1.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+              ${al.nombre}
+              ${amb === "TODOS" ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${al.ambiente}</span>` : ''}
+            </td>
+            ${celdasDias}
+            <td class="border-l-2 border-slate-400 dark:border-slate-600 border-r border-slate-300 dark:border-slate-700 text-center font-extrabold text-green-700 dark:text-green-400 bg-green-50/40 dark:bg-green-950/20">${totA}</td>
+            <td class="text-center font-extrabold text-red-600 dark:text-red-400 bg-red-50/40 dark:bg-red-950/20">${totI}</td>
           </tr>
         `;
       }).join('');
+
+      // Asistencia media (Total asistencias / días hábiles)
+      const media = habiles > 0 ? (granTotalA / habiles).toFixed(1) : "0.0";
+      document.getElementById("hoja-asistencia-media").textContent = media;
+
+      // Fila pie de totales diarios (T. ASISTENCIAS / T. INASISTENCIAS)
+      tfoot.innerHTML = `
+        <tr class="text-[10px]">
+          <td colspan="3" class="sticky left-0 z-10 bg-slate-100 dark:bg-slate-800 border-r-2 border-slate-400 dark:border-slate-600 px-3 py-2 text-right uppercase">
+            Totales del Mes (${filtrados.length} alumnos):
+          </td>
+          ${dias.map(d => d.esFinDeSemana
+            ? `<td class="border-r border-slate-300 dark:border-slate-700 weekend-hatch"></td>`
+            : `<td class="border-r border-slate-300 dark:border-slate-700 text-center py-1.5 text-slate-600 dark:text-slate-300">${sumaPorDia[d.num] || ''}</td>`
+          ).join('')}
+          <td class="border-l-2 border-slate-400 dark:border-slate-600 border-r border-slate-300 dark:border-slate-700 text-center text-green-700 dark:text-green-400 font-extrabold">${granTotalA}</td>
+          <td class="text-center text-red-600 dark:text-red-400 font-extrabold">${granTotalI}</td>
+        </tr>
+      `;
     }
 
-    function exportarResumenMensualCSV() {
-      const mes = document.getElementById("mes-resumen-asistencia").value || "Mensual";
-      const filas = ["ID,Alumno,Ambiente,Asistencias,Retardos,Faltas,Justificadas"];
-      resumenMensualData.forEach(r => {
-        filas.push([r.id, r.nombre, r.ambiente, r.Asistencia, r.Retardo, r.Falta, r.Justificada].map(escaparCSV).join(","));
+    async function guardarHojaMensualLibro() {
+      const llaves = Object.keys(hojaMensualCambios);
+      if (llaves.length === 0) return alert("No hay cambios nuevos por guardar en la cuadrícula.");
+
+      const mesStr = document.getElementById("hoja-mes-selector").value;
+      const registros = llaves.map(k => {
+        const [idAl, diaStr] = k.split("_");
+        return {
+          idAlumno: idAl,
+          fecha: `${mesStr}-${String(diaStr).padStart(2, "0")}`,
+          estatus: hojaMensualCambios[k]
+        };
       });
-      descargarCSVTexto(`Resumen_Asistencias_${mes}.csv`, filas.join("\n"));
+
+      const btn = document.getElementById("btnGuardarHojaMensual");
+      btn.disabled = true; btn.textContent = "Guardando...";
+
+      try {
+        const res = await apiCall({
+          action: "guardarMatrizAsistenciaMes",
+          correoDocente: usuarioActual.correo,
+          registros: registros
+        });
+        if (res.success) {
+          hojaMensualCambios = {};
+          actualizarBadgeCambiosHoja();
+          alert("✅ " + res.message);
+          renderHojaMensualLibro();
+        } else {
+          alert("⚠️ " + res.message);
+        }
+      } catch (e) {
+        alert("Error de conexión al guardar la hoja mensual.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `💾 Guardar Hoja Mensual <span id="badge-cambios-hoja" class="hidden ml-1 bg-white/25 px-1.5 py-0.5 rounded-full text-[10px]">0</span>`;
+      }
     }
 
+    function exportarHojaMensualCSV() {
+      const amb = document.getElementById("hoja-filtro-amb").value;
+      const mesStr = document.getElementById("hoja-mes-selector").value;
+      const { dias } = obtenerInfoDiasMes(mesStr);
+      const filtrados = hojaMensualAlumnos.filter(al => amb === "TODOS" || al.ambiente === amb);
+
+      const header = ["No", "Matricula", "Nombre", "Ambiente", ...dias.map(d => `Dia_${d.num}`), "Total_Asistencias", "Total_Inasistencias"];
+      const filas = [header.join(",")];
+
+      filtrados.forEach((al, idx) => {
+        let totA = 0, totI = 0;
+        const colsDias = dias.map(d => {
+          if (d.esFinDeSemana) return "FIN_SEM";
+          const est = al.dias[d.num] || "";
+          if (est === "Asistencia" || est === "Retardo" || est === "Justificada") totA++;
+          else if (est === "Falta") totI++;
+          return est;
+        });
+        filas.push([idx + 1, al.id, al.nombre, al.ambiente, ...colsDias, totA, totI].map(escaparCSV).join(","));
+      });
+
+      descargarCSVTexto(`Lista_Asistencia_${amb}_${mesStr}.csv`, filas.join("\n"));
+    }
+
+    // ==========================================
+    // PESTAÑA 2B: PASE DE LISTA DIARIO + RELOJ CHECADOR
+    // ==========================================
     async function cargarAsistenciasDia() {
       const tbody = document.getElementById("tbody-asistencias");
       tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Cargando lista de asistencia...</td></tr>`;
@@ -2209,7 +2587,7 @@
     }
 
     // --- IMPORTADOR RELOJ CHECADOR ---
-    function abrirModalImportarReloj() {
+    async function abrirModalImportarReloj() {
       relojParsedRows = [];
       relojDateCols = [];
       relojRegistrosListos = [];
@@ -2220,6 +2598,17 @@
       document.getElementById("preview-reloj-container").classList.add("hidden");
       document.getElementById("btnEjecutarRelojCSV").disabled = true;
       document.getElementById("modal-importar-reloj").classList.remove("hidden");
+
+      if (asistenciasCache.length === 0) {
+        const fecha = document.getElementById("fecha-asistencia").value;
+        const data = await apiCall({
+          action: "obtenerAsistenciasDia",
+          fecha: fecha,
+          correo: usuarioActual.correo,
+          rol: usuarioActual.rol
+        });
+        if (data.success) asistenciasCache = data.alumnos || [];
+      }
     }
     function cerrarModalImportarReloj() { document.getElementById("modal-importar-reloj").classList.add("hidden"); }
 
@@ -2532,11 +2921,11 @@
         }
 
         if (relojDateCols.length > 0) {
-          document.getElementById("fecha-asistencia").value = relojDateCols[relojDateCols.length - 1].fechaISO;
+          document.getElementById("hoja-mes-selector").value = relojDateCols[0].fechaISO.slice(0, 7);
         }
         alert(`✅ ¡Reporte de reloj checador importado con éxito! (${total} registros diarios procesados).`);
         cerrarModalImportarReloj();
-        cargarAsistenciasDia();
+        cargarHojaMensualLibro();
       } catch (err) {
         alert("Error de red al importar asistencias: " + err.message);
         btn.disabled = false;
@@ -2560,7 +2949,121 @@
     }
 
     // ==========================================
-    // PESTAÑA 3: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS
+    // PESTAÑA 3: REPORTE GLOBAL POR NIVEL MONTESSORI Y MATERIA
+    // ==========================================
+    async function cargarReporteGlobal() {
+      const tbody = document.getElementById("tbody-reporte-global");
+      tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">Consolidando indicadores académicos por nivel y materia...</td></tr>`;
+
+      const res = await apiCall({
+        action: "obtenerReporteGlobalNivelMateria",
+        correo: usuarioActual.correo,
+        rol: usuarioActual.rol
+      });
+
+      if (!res.success) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-red-500">${res.message}</td></tr>`;
+        return;
+      }
+
+      reporteGlobalFilas = res.filas || [];
+      renderReporteGlobal();
+    }
+
+    function renderReporteGlobal() {
+      const amb = document.getElementById("rep-filtro-amb").value;
+      const per = document.getElementById("rep-filtro-per").value;
+      const campo = document.getElementById("rep-filtro-campo").value;
+      const txt = (document.getElementById("rep-buscador").value || "").toLowerCase();
+
+      const filtrados = reporteGlobalFilas.filter(f => {
+        if (amb !== "TODOS" && f.ambiente !== amb) return false;
+        if (per !== "TODOS" && f.periodo !== per) return false;
+        if (campo !== "TODOS" && f.campo !== campo) return false;
+        if (txt && !f.materia.toLowerCase().includes(txt) && !f.campo.toLowerCase().includes(txt)) return false;
+        return true;
+      }).sort((a, b) => a.ambiente.localeCompare(b.ambiente) || a.periodo.localeCompare(b.periodo) || a.materia.localeCompare(b.materia, 'es'));
+
+      // KPIs Superiores
+      const totMaterias = filtrados.length;
+      const totEval = filtrados.reduce((acc, x) => acc + x.evaluacionesRealizadas, 0);
+      const totEsp = filtrados.reduce((acc, x) => acc + x.esperadoTotal, 0);
+      const avanceGlobal = totEsp > 0 ? Math.round((totEval / totEsp) * 100) : 0;
+
+      const conProm = filtrados.filter(x => x.promedio > 0);
+      const promGeneral = conProm.length > 0
+        ? (conProm.reduce((acc, x) => acc + x.promedio, 0) / conProm.length).toFixed(2)
+        : "0.00";
+
+      const totN3N4 = filtrados.reduce((acc, x) => acc + x.n3 + x.n4, 0);
+      const pctDominio = totEval > 0 ? Math.round((totN3N4 / totEval) * 100) : 0;
+
+      document.getElementById("resumen-kpi-global").innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Materias Analizadas</div>
+          <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${totMaterias}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Avance Curricular</div>
+          <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">${avanceGlobal}%</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Promedio Grupal (1–4)</div>
+          <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${promGeneral}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Nivel Explica / Reflexiona</div>
+          <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">${pctDominio}%</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById("tbody-reporte-global");
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">No hay datos curriculares con estos filtros.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(f => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-3 whitespace-nowrap"><span class="text-xs font-bold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded">${f.ambiente}</span></td>
+          <td class="px-4 py-3 font-bold text-xs">${f.periodo}</td>
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-900 dark:text-white">${f.materia}</div>
+            <div class="text-[11px] text-slate-400">${f.campo}</div>
+          </td>
+          <td class="px-4 py-3 text-center text-xs font-semibold">${f.alumnosConRegistro} / ${f.totalAlumnos}</td>
+          <td class="px-4 py-3 min-w-[140px]">
+            <div class="flex items-center gap-2">
+              <div class="flex-grow bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div class="bg-blue-600 h-2 rounded-full" style="width: ${f.avancePct}%"></div>
+              </div>
+              <span class="text-xs font-bold w-9 text-right">${f.avancePct}%</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${f.evaluacionesRealizadas} de ${f.esperadoTotal} ind.</div>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <span class="text-sm font-extrabold ${f.promedio >= 3 ? 'text-emerald-600 dark:text-emerald-400' : f.promedio > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}">
+              ${f.promedio > 0 ? f.promedio.toFixed(2) : '-'}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">${f.n1}</td>
+          <td class="px-4 py-3 text-center text-xs font-semibold text-amber-600">${f.n2}</td>
+          <td class="px-4 py-3 text-center text-xs font-semibold text-blue-600">${f.n3}</td>
+          <td class="px-4 py-3 text-center text-xs font-semibold text-emerald-600">${f.n4}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportarReporteGlobalCSV() {
+      const filas = ["Nivel_Montessori,Periodo,Materia,Campo_Formativo,Alumnos_Evaluados,Total_Alumnos,Indicadores_Catalogo,Evaluaciones_Realizadas,Avance_Pct,Promedio_1_4,Nivel_1,Nivel_2,Nivel_3,Nivel_4"];
+      reporteGlobalFilas.forEach(f => {
+        filas.push([f.ambiente, f.periodo, f.materia, f.campo, f.alumnosConRegistro, f.totalAlumnos, f.indicadoresCatalogo, f.evaluacionesRealizadas, f.avancePct + "%", f.promedio, f.n1, f.n2, f.n3, f.n4].map(escaparCSV).join(","));
+      });
+      descargarCSVTexto("Reporte_Global_Nivel_Materia.csv", filas.join("\n"));
+    }
+
+    // ==========================================
+    // PESTAÑA 4: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS
     // ==========================================
     function cambiarSubTabBoletas(sub) {
       document.getElementById("subvista-boletas-vista").classList.toggle("hidden", sub !== "vista");
@@ -2840,7 +3343,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 4: MATRÍCULA (LAYOUT NUEVO PADRE/MADRE + INCONSISTENCIAS)
+    // PESTAÑA 5: MATRÍCULA (LAYOUT NUEVO PADRE/MADRE + INCONSISTENCIAS)
     // ==========================================
     async function cargarMatricula() {
       const tbody = document.getElementById("tabla-matricula");
@@ -2976,7 +3479,7 @@
       else alert(res.message);
     }
 
-    // --- CSV MATRÍCULA ---
+    // --- CSV MATRÍCULA (PARSER RFC-4180 MULTILÍNEA) ---
     function abrirModalImportar() {
       registrosCSVListos = [];
       matriculaInconsistencias = [];
@@ -2997,53 +3500,6 @@
       ].join("\n"));
     }
 
-    function parsearCSVCompleto(texto, separador) {
-      const filas = [];
-      let filaActual = [];
-      let campoActual = "";
-      let enComillas = false;
-
-      for (let i = 0; i < texto.length; i++) {
-        const ch = texto[i];
-        const sig = texto[i + 1];
-
-        if (ch === '"') {
-          if (enComillas && sig === '"') {
-            campoActual += '"';
-            i++;
-          } else {
-            enComillas = !enComillas;
-          }
-        } else if (ch === separador && !enComillas) {
-          filaActual.push(campoActual.trim());
-          campoActual = "";
-        } else if ((ch === "\r" || ch === "\n") && !enComillas) {
-          if (ch === "\r" && sig === "\n") i++;
-          filaActual.push(campoActual.trim());
-          if (filaActual.some(c => c !== "")) {
-            filas.push(filaActual);
-          }
-          filaActual = [];
-          campoActual = "";
-        } else {
-          campoActual += ch;
-        }
-      }
-
-      if (campoActual !== "" || filaActual.length > 0) {
-        filaActual.push(campoActual.trim());
-        if (filaActual.some(c => c !== "")) {
-          filas.push(filaActual);
-        }
-      }
-      return filas;
-    }
-
-    function parsearLineaCSV(linea, separador) {
-      const res = parsearCSVCompleto(linea, separador);
-      return res.length > 0 ? res[0] : [];
-    }
-
     function previsualizarCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -3059,7 +3515,7 @@
         );
 
         if (headers.some(h => h.includes("apellido")) && !headers.some(h => h === "id" || h.includes("id_alumno"))) {
-          return alert("⚠️ Este archivo es el Reporte de Asistencias del Reloj Checador. Súbelo desde la pestaña 'Asistencias' en el botón '↑ Importar Reporte Reloj (CSV)'.");
+          return alert("⚠️ Este archivo es el Reporte de Asistencias del Reloj Checador. Súbelo desde la pestaña 'Asistencias' en el botón '↑ Importar Reloj (CSV)'.");
         }
 
         const idxId = headers.findIndex(h => h === "id" || h.includes("id_alumno"));
@@ -3237,7 +3693,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 5: MAESTRAS Y AMBIENTES
+    // PESTAÑA 6: MAESTRAS Y AMBIENTES
     // ==========================================
     function cambiarSubTabMaestras(sub) {
       ["personal", "ambientes", "grados"].forEach(s => {
@@ -3449,7 +3905,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 6: PLANTILLA DE APRENDIZAJES
+    // PESTAÑA 7: PLANTILLA DE APRENDIZAJES
     // ==========================================
     async function cargarPlantillas() {
       const tbody = document.getElementById("tabla-plantillas");
@@ -3570,11 +4026,12 @@
       const file = event.target.files[0];
       if (!file) return;
       leerArchivoTextoInteligente(file, function(texto) {
-        const lineas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
-        if (lineas.length < 2) return alert("Archivo vacío.");
+        const primeraMuestra = texto.slice(0, 500);
+        const separador = (primeraMuestra.match(/;/g) || []).length > (primeraMuestra.match(/,/g) || []).length ? ";" : ",";
+        const filas = parsearCSVCompleto(texto, separador);
+        if (filas.length < 2) return alert("Archivo vacío.");
 
-        const separador = lineas[0].includes(";") ? ";" : ",";
-        const headers = parsearLineaCSV(lineas[0], separador).map(h =>
+        const headers = filas[0].map(h =>
           h.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         );
 
@@ -3601,8 +4058,8 @@
         }
 
         plantillasCSVListas = [];
-        for (let i = 1; i < lineas.length; i++) {
-          const cols = parsearLineaCSV(lineas[i], separador);
+        for (let i = 1; i < filas.length; i++) {
+          const cols = filas[i];
           const id = (cols[idxId] || "").trim().toUpperCase();
           const ambiente = (cols[idxAmb] || "").trim().toUpperCase();
           const periodo = idxPer !== -1 ? (cols[idxPer] || "1ER").trim().toUpperCase() : "1ER";
