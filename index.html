@@ -9,12 +9,21 @@
     tailwind.config = { darkMode: 'class' }
   </script>
   <style>
-    /* Estilo diagonal sombreada para fines de semana tipo libro de asistencia */
+    /* Estilo diagonal sombreada para fines de semana y días inhábiles tipo libro de asistencia */
     .weekend-hatch {
       background-image: repeating-linear-gradient(
         -45deg,
         rgba(148, 163, 184, 0.22),
         rgba(148, 163, 184, 0.22) 3px,
+        transparent 3px,
+        transparent 6px
+      );
+    }
+    .holiday-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(244, 63, 94, 0.14),
+        rgba(244, 63, 94, 0.14) 3px,
         transparent 3px,
         transparent 6px
       );
@@ -94,6 +103,10 @@
         <button id="tab-asistencias" onclick="cambiarTab('asistencias')"
           class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
           Asistencias
+        </button>
+        <button id="tab-calendario" onclick="cambiarTab('calendario')"
+          class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
+          Calendario Escolar
         </button>
         <button id="tab-reporte-global" onclick="cambiarTab('reporte-global')"
           class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
@@ -276,7 +289,7 @@
       <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
         <div>
           <h3 class="text-xl sm:text-2xl font-bold">Control de Asistencia</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Hoja mensual tipo libro oficial por ambiente, pase diario rápido o importación de reloj checador</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Sincronizado con el Calendario Escolar SEP 2026–2027 (descuenta fines de semana, CTE, vacaciones y suspensiones)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
@@ -292,7 +305,7 @@
         </div>
       </div>
 
-      <!-- SUB-VISTA A: HOJA MENSUAL TIPO LIBRO OFICIAL (POR AMBIENTE PARA MAESTRAS) -->
+      <!-- SUB-VISTA A: HOJA MENSUAL TIPO LIBRO OFICIAL -->
       <section id="subvista-asistencias-hoja">
         <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-4 flex flex-wrap items-end justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
@@ -341,7 +354,6 @@
           </div>
         </div>
 
-        <!-- Leyenda interactiva con instrucciones de marcado y limpieza de columna -->
         <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-lg px-3.5 py-2">
           <div class="flex flex-wrap items-center gap-3">
             <span class="font-bold text-blue-900 dark:text-blue-200">Toca cada cuadro:</span>
@@ -349,13 +361,13 @@
             <span class="inline-flex items-center gap-1 font-bold text-red-600 dark:text-red-400"><span class="w-5 h-5 inline-flex items-center justify-center rounded bg-red-100 dark:bg-red-900/60 border border-red-400">/</span> Falta</span>
             <span class="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400"><span class="w-5 h-5 inline-flex items-center justify-center rounded bg-amber-100 dark:bg-amber-900/60 border border-amber-400">R</span> Retardo</span>
             <span class="inline-flex items-center gap-1 font-bold text-blue-600 dark:text-blue-400"><span class="w-5 h-5 inline-flex items-center justify-center rounded bg-blue-100 dark:bg-blue-900/60 border border-blue-400">J</span> Justificada</span>
+            <span class="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400"><span class="px-1.5 py-0.5 rounded holiday-hatch border border-rose-300 text-[10px]">CTE/SUSP</span> Día inhábil</span>
           </div>
           <span class="text-[11px] text-slate-600 dark:text-slate-300">
-            <strong>Columna completa:</strong> Clic en el día = Marcar <strong>•</strong> a todos • Botón <strong>✕</strong> (o doble clic) = Limpiar día
+            <strong>Columna:</strong> Clic en el día = Marcar <strong>•</strong> • Botón <strong>✕</strong> = Limpiar día
           </span>
         </div>
 
-        <!-- Cuadrícula Estilo Libro Oficial de Asistencia -->
         <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-300 dark:border-slate-700 overflow-x-auto">
           <table class="w-full border-collapse text-xs select-none" id="tabla-hoja-mensual">
             <thead id="thead-hoja-mensual" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 uppercase"></thead>
@@ -417,6 +429,7 @@
           </div>
         </div>
 
+        <div id="aviso-dia-inhabil-diario" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 font-semibold"></div>
         <div id="resumen-asistencias-dia" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
 
         <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
@@ -439,7 +452,68 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 3: REPORTE GLOBAL POR NIVEL MONTESSORI Y MATERIA -->
+    <!-- PESTAÑA 3: CALENDARIO ESCOLAR EDITABLE (SEP 2026–2027) -->
+    <!-- ========================================== -->
+    <main id="vista-calendario" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
+      <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-bold">Calendario Escolar 2026–2027</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Los días marcados como inhábiles (Suspensión, CTE, Vacaciones, Receso) se descuentan automáticamente en Asistencias</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnNuevoEventoCalendario" onclick="abrirModalEventoCalendario()" class="hidden text-xs bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold shadow-sm">
+            + Agregar / Editar Fecha
+          </button>
+          <button onclick="cargarCalendarioEscolar()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 px-3 py-2 rounded-lg font-semibold">
+            ↻ Actualizar
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs del Calendario Escolar -->
+      <div id="resumen-kpi-calendario" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
+
+      <!-- Simbología Oficial SEP -->
+      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 mb-5 flex flex-wrap items-center gap-3 text-xs">
+        <span class="font-bold text-slate-500 uppercase text-[11px]">Simbología:</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span> Inicio / Fin Ciclo</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded-full bg-slate-900 dark:bg-slate-200 inline-block"></span> Suspensión Oficial (Inhábil)</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded bg-rose-400 inline-block"></span> Consejo Técnico Escolar (Inhábil)</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded bg-slate-400 inline-block"></span> Vacaciones / Receso (Inhábil)</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded bg-sky-500 inline-block"></span> Registro Calificaciones (Hábil)</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded border-2 border-dashed border-amber-500 inline-block"></span> Entrega Boletas / Evento (Hábil)</span>
+      </div>
+
+      <!-- Cuadrícula de 12 Meses (Agosto 2026 a Julio 2027) -->
+      <div id="grid-meses-calendario" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6"></div>
+
+      <!-- Lista Detallada de Fechas Configuradas -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-2">
+          <h4 class="font-bold text-sm">Fechas Especiales e Inhábiles Registradas</h4>
+          <select id="cal-filtro-tipo" onchange="renderListaEventosCalendario()" class="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="TODOS">Todos los eventos</option>
+            <option value="INHABIL">Solo Días Inhábiles (Sin clases)</option>
+            <option value="HABIL">Solo Días Hábiles con Actividad</option>
+          </select>
+        </div>
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase">
+            <tr>
+              <th class="px-4 py-2.5">Fecha</th>
+              <th class="px-4 py-2.5">Categoría</th>
+              <th class="px-4 py-2.5 text-center">¿Cuenta como Hábil?</th>
+              <th class="px-4 py-2.5">Descripción</th>
+              <th class="px-4 py-2.5 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-eventos-calendario" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 4: REPORTE GLOBAL POR NIVEL MONTESSORI Y MATERIA -->
     <!-- ========================================== -->
     <main id="vista-reporte-global" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
@@ -518,7 +592,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 4: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS -->
+    <!-- PESTAÑA 5: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS -->
     <!-- ========================================== -->
     <main id="vista-boletas" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
@@ -629,7 +703,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 5: MATRÍCULA (ADMIN / DIRECTOR) -->
+    <!-- PESTAÑA 6: MATRÍCULA (ADMIN / DIRECTOR) -->
     <!-- ========================================== -->
     <main id="vista-matricula" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -688,7 +762,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 6: MAESTRAS Y AMBIENTES -->
+    <!-- PESTAÑA 7: MAESTRAS Y AMBIENTES -->
     <!-- ========================================== -->
     <main id="vista-maestras" class="hidden p-4 sm:p-6 flex-grow max-w-6xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
@@ -870,7 +944,7 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- PESTAÑA 7: PLANTILLA DE APRENDIZAJES -->
+    <!-- PESTAÑA 8: PLANTILLA DE APRENDIZAJES -->
     <!-- ========================================== -->
     <main id="vista-plantillas" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -935,8 +1009,59 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- MODALES / LIGHTBOX (DETALLE GLOBAL, CONFIG, ALUMNO, CSV, RELOJ, APRENDIZAJE, HUELLA) -->
+  <!-- MODALES / LIGHTBOX (CALENDARIO, DETALLE GLOBAL, CONFIG, ALUMNO, CSV, RELOJ, APRENDIZAJE, HUELLA) -->
   <!-- ========================================== -->
+
+  <!-- MODAL: AGREGAR / EDITAR FECHA EN CALENDARIO ESCOLAR -->
+  <div id="modal-evento-calendario" onclick="if(event.target === this) cerrarModalEventoCalendario()" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-transparent dark:border-slate-800 max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">Configurar Fecha en Calendario</h3>
+        <button onclick="cerrarModalEventoCalendario()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Fecha Inicio *</label>
+            <input type="date" id="cal-ev-inicio" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Fecha Fin (Opcional)</label>
+            <input type="date" id="cal-ev-fin" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Tipo de Día *</label>
+          <select id="cal-ev-tipo" onchange="actualizarDefaultHabilCalendario()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="SUSPENSION">Suspensión Oficial / Día Festivo (Inhábil)</option>
+            <option value="CTE">Consejo Técnico Escolar (Inhábil sin alumnos)</option>
+            <option value="VACACIONES">Vacaciones / Receso Escolar (Inhábil)</option>
+            <option value="INICIO">Inicio o Fin de Ciclo Escolar (Hábil)</option>
+            <option value="REGISTRO">Registro de Calificaciones / Descarga (Hábil)</option>
+            <option value="BOLETAS">Entrega de Boletas a Tutores (Hábil)</option>
+            <option value="EVENTO">Evento Interno / Conmemoración (Hábil)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+          <input type="checkbox" id="cal-ev-habil" class="w-4 h-4 rounded text-blue-600">
+          <label for="cal-ev-habil" class="text-xs font-semibold">Cuenta como día hábil con asistencia de alumnos</label>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Descripción / Motivo *</label>
+          <input type="text" id="cal-ev-desc" placeholder="Ej. Suspensión oficial / Consejo Técnico" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm">
+        </div>
+      </div>
+      <div class="flex justify-between items-center mt-6">
+        <button type="button" id="btnEliminarEventoCal" onclick="eliminarEventoCalendarioActual()" class="hidden text-xs text-red-600 hover:underline font-bold">
+          🗑 Restaurar como día normal
+        </button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="cerrarModalEventoCalendario()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">Cancelar</button>
+          <button onclick="guardarEventoCalendario()" id="btnGuardarEventoCal" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- LIGHTBOX: DETALLE POR ALUMNO DEL REPORTE GLOBAL -->
   <div id="modal-detalle-global" onclick="if(event.target === this) cerrarModalDetalleGlobal()" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
@@ -1295,7 +1420,6 @@
   </div>
 <!-- FIN PARTE 1 - PEGAR PARTE 2 DEBAJO -->
 
-
   <!-- ========================================== -->
   <!-- SCRIPTS Y LÓGICA (PARTE 2 DE 2) -->
   <!-- ========================================== -->
@@ -1305,6 +1429,10 @@
     const DEVICE_PASSKEY_PREFIX = "montessori_passkey_";
     let correoActual = "";
     let usuarioActual = null;
+
+    // Estado Calendario Escolar
+    let calendarioEventosCache = [];
+    let calendarioMapaPorFecha = {}; // "YYYY-MM-DD" -> { fecha, tipo, esHabil, descripcion }
 
     // Estado Alumnos
     let alumnosCache = [];
@@ -1327,7 +1455,7 @@
     let pagAsistencias = 1;
     let sortAsistencias = { col: 'nombre', asc: true };
     let hojaMensualAlumnos = [];
-    let hojaMensualCambios = {}; // key: "idAlumno_dia" -> estatus ("Asistencia" | "Falta" | "Retardo" | "Justificada" | "LIMPIAR")
+    let hojaMensualCambios = {};
     let relojParsedRows = [];
     let relojDateCols = [];
     let relojRegistrosListos = [];
@@ -1707,6 +1835,7 @@
       document.getElementById("tab-maestras").classList.toggle("hidden", !esDirectivo);
       document.getElementById("tab-plantillas").classList.toggle("hidden", !esDirectivo);
       document.getElementById("btnImportarReloj").classList.toggle("hidden", !esDirectivo);
+      document.getElementById("btnNuevoEventoCalendario").classList.toggle("hidden", !esDirectivo);
 
       document.getElementById("btnExportEvalAdmin").classList.toggle("hidden", !esAdmin);
       document.getElementById("btnExportAsisAdmin").classList.toggle("hidden", !esAdmin);
@@ -1715,6 +1844,7 @@
       document.getElementById("optRolAdmin").classList.toggle("hidden", !esAdmin);
 
       actualizarIndicadorHuellaUI();
+      cargarCalendarioEscolar(true);
 
       if (mostrarInvitacionHuella || !dispositivoTieneHuellaActiva(correoActual)) {
         setTimeout(() => document.getElementById("modal-huella").classList.remove("hidden"), 450);
@@ -1726,7 +1856,7 @@
     function cambiarTab(tab) {
       if (usuarioActual) guardarSesionLocal(usuarioActual, tab);
 
-      ["vista-alumnos", "vista-evaluador", "vista-asistencias", "vista-reporte-global", "vista-boletas", "vista-matricula", "vista-maestras", "vista-plantillas"].forEach(id => {
+      ["vista-alumnos", "vista-evaluador", "vista-asistencias", "vista-calendario", "vista-reporte-global", "vista-boletas", "vista-matricula", "vista-maestras", "vista-plantillas"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1746,6 +1876,9 @@
       } else if (tab === "asistencias") {
         document.getElementById("vista-asistencias").classList.remove("hidden");
         cargarHojaMensualLibro();
+      } else if (tab === "calendario") {
+        document.getElementById("vista-calendario").classList.remove("hidden");
+        cargarCalendarioEscolar(false);
       } else if (tab === "reporte-global") {
         document.getElementById("vista-reporte-global").classList.remove("hidden");
         cargarReporteGlobal();
@@ -1761,6 +1894,259 @@
       } else if (tab === "plantillas") {
         document.getElementById("vista-plantillas").classList.remove("hidden");
         cargarPlantillas();
+      }
+    }
+
+    // ==========================================
+    // MÓDULO CALENDARIO ESCOLAR EDITABLE (SEP 2026–2027)
+    // ==========================================
+    async function cargarCalendarioEscolar(silencioso = false) {
+      const res = await apiCall({ action: "obtenerCalendarioEscolar" });
+      if (!res.success) return;
+      calendarioEventosCache = res.eventos || [];
+      calendarioMapaPorFecha = {};
+      calendarioEventosCache.forEach(ev => {
+        calendarioMapaPorFecha[ev.fecha] = ev;
+      });
+
+      if (!silencioso) {
+        renderVistaCalendarioAnual();
+        renderListaEventosCalendario();
+      }
+    }
+
+    function obtenerCodigoCortoCalendario(tipo) {
+      const map = {
+        "SUSPENSION": "SUSP",
+        "CTE": "CTE",
+        "VACACIONES": "VAC",
+        "RECESO": "REC",
+        "INICIO": "INI",
+        "REGISTRO": "REG",
+        "BOLETAS": "BOL",
+        "EVENTO": "EVT"
+      };
+      return map[tipo] || "INH";
+    }
+
+    function renderVistaCalendarioAnual() {
+      const mesesCiclo = [
+        { anio: 2026, mes: 8, nombre: "Agosto 2026" },
+        { anio: 2026, mes: 9, nombre: "Septiembre 2026" },
+        { anio: 2026, mes: 10, nombre: "Octubre 2026" },
+        { anio: 2026, mes: 11, nombre: "Noviembre 2026" },
+        { anio: 2026, mes: 12, nombre: "Diciembre 2026" },
+        { anio: 2027, mes: 1, nombre: "Enero 2027" },
+        { anio: 2027, mes: 2, nombre: "Febrero 2027" },
+        { anio: 2027, mes: 3, nombre: "Marzo 2027" },
+        { anio: 2027, mes: 4, nombre: "Abril 2027" },
+        { anio: 2027, mes: 5, nombre: "Mayo 2027" },
+        { anio: 2027, mes: 6, nombre: "Junio 2027" },
+        { anio: 2027, mes: 7, nombre: "Julio 2027" }
+      ];
+
+      let totalHabilesCiclo = 0;
+      let totalSuspensiones = 0;
+      let totalCTE = 0;
+      let totalVacReceso = 0;
+
+      const rol = (usuarioActual && usuarioActual.rol || "").toUpperCase();
+      const puedeEditar = rol === "ADMIN" || rol === "DIRECTOR";
+
+      const grid = document.getElementById("grid-meses-calendario");
+      grid.innerHTML = mesesCiclo.map(mObj => {
+        const primerDiaSem = new Date(mObj.anio, mObj.mes - 1, 1).getDay(); // 0=Dom..6=Sab
+        const diasEnMes = new Date(mObj.anio, mObj.mes, 0).getDate();
+        let habilesMes = 0;
+
+        let celdas = [];
+        for (let b = 0; b < primerDiaSem; b++) {
+          celdas.push(`<div class="h-7"></div>`);
+        }
+
+        for (let d = 1; d <= diasEnMes; d++) {
+          const dow = new Date(mObj.anio, mObj.mes - 1, d).getDay();
+          const esFinSem = (dow === 0 || dow === 6);
+          const fIso = `${mObj.anio}-${String(mObj.mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const ev = calendarioMapaPorFecha[fIso];
+
+          let estilo = "text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800";
+          let titulo = `${fIso}: Día hábil ordinario`;
+
+          if (esFinSem) {
+            estilo = "text-slate-400 bg-slate-100/60 dark:bg-slate-800/40";
+            titulo = `${fIso}: Fin de semana`;
+          } else if (ev) {
+            titulo = `${fIso}: [${ev.tipo}] ${ev.descripcion} (${ev.esHabil ? 'Hábil' : 'Inhábil'})`;
+            if (ev.tipo === "SUSPENSION") {
+              estilo = "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-extrabold rounded-full";
+              totalSuspensiones++;
+            } else if (ev.tipo === "CTE") {
+              estilo = "bg-rose-400 text-white font-extrabold rounded";
+              totalCTE++;
+            } else if (ev.tipo === "VACACIONES" || ev.tipo === "RECESO") {
+              estilo = "bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded";
+              totalVacReceso++;
+            } else if (ev.tipo === "INICIO") {
+              estilo = "bg-emerald-600 text-white font-extrabold rounded";
+            } else if (ev.tipo === "REGISTRO") {
+              estilo = "bg-sky-500 text-white font-extrabold rounded";
+            } else if (ev.tipo === "BOLETAS") {
+              estilo = "border-2 border-dashed border-amber-500 text-amber-700 dark:text-amber-300 font-extrabold rounded";
+            } else {
+              estilo = "ring-1 ring-indigo-500 text-indigo-700 dark:text-indigo-300 font-bold rounded";
+            }
+
+            if (ev.esHabil) {
+              habilesMes++;
+              totalHabilesCiclo++;
+            }
+          } else {
+            habilesMes++;
+            totalHabilesCiclo++;
+          }
+
+          const clickAttr = (!esFinSem && puedeEditar)
+            ? `onclick="abrirModalEventoCalendario('${fIso}')"`
+            : "";
+
+          celdas.push(`
+            <button type="button" ${clickAttr} title="${titulo}"
+              class="h-7 w-full flex items-center justify-center text-[11px] transition-all ${estilo} ${(!esFinSem && puedeEditar) ? 'cursor-pointer' : 'cursor-default'}">
+              ${d}
+            </button>
+          `);
+        }
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="bg-amber-800 text-white px-3 py-2 flex justify-between items-center text-xs font-bold">
+              <span>${mObj.nombre}</span>
+              <span class="bg-black/25 px-2 py-0.5 rounded text-[10px]">${habilesMes} días h.</span>
+            </div>
+            <div class="grid grid-cols-7 bg-amber-100/80 dark:bg-slate-800 text-[10px] font-extrabold text-amber-950 dark:text-slate-300 text-center py-1">
+              <span>D</span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span>
+            </div>
+            <div class="grid grid-cols-7 gap-0.5 p-2">
+              ${celdas.join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById("resumen-kpi-calendario").innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Días Hábiles Efectivos</div>
+          <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${totalHabilesCiclo}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Suspensiones Oficiales</div>
+          <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">${totalSuspensiones}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Días de Consejo Técnico</div>
+          <div class="text-2xl font-extrabold text-rose-500 mt-0.5">${totalCTE}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Vacaciones y Recesos</div>
+          <div class="text-2xl font-extrabold text-slate-500 mt-0.5">${totalVacReceso}</div>
+        </div>
+      `;
+    }
+
+    function renderListaEventosCalendario() {
+      const filtro = document.getElementById("cal-filtro-tipo").value;
+      const rol = (usuarioActual && usuarioActual.rol || "").toUpperCase();
+      const puedeEditar = rol === "ADMIN" || rol === "DIRECTOR";
+
+      const filtrados = calendarioEventosCache.filter(ev => {
+        if (filtro === "INHABIL") return !ev.esHabil;
+        if (filtro === "HABIL") return ev.esHabil;
+        return true;
+      });
+
+      const tbody = document.getElementById("tbody-eventos-calendario");
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No hay fechas registradas con este filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(ev => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-2.5 font-mono font-bold whitespace-nowrap">${ev.fecha}</td>
+          <td class="px-4 py-2.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${ev.tipo}</span></td>
+          <td class="px-4 py-2.5 text-center">
+            ${ev.esHabil
+              ? `<span class="text-[11px] font-bold text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 px-2 py-0.5 rounded-full">✓ Sí (Hábil)</span>`
+              : `<span class="text-[11px] font-bold text-rose-700 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/40 px-2 py-0.5 rounded-full">✕ No (Inhábil)</span>`}
+          </td>
+          <td class="px-4 py-2.5 text-slate-700 dark:text-slate-200">${ev.descripcion}</td>
+          <td class="px-4 py-2.5 text-right whitespace-nowrap">
+            ${puedeEditar ? `<button onclick="abrirModalEventoCalendario('${ev.fecha}')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Editar</button>` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function abrirModalEventoCalendario(fechaISO = "") {
+      const existente = fechaISO ? calendarioMapaPorFecha[fechaISO] : null;
+      document.getElementById("cal-ev-inicio").value = fechaISO || "";
+      document.getElementById("cal-ev-fin").value = "";
+      document.getElementById("cal-ev-tipo").value = existente ? existente.tipo : "SUSPENSION";
+      document.getElementById("cal-ev-habil").checked = existente ? existente.esHabil : false;
+      document.getElementById("cal-ev-desc").value = existente ? existente.descripcion : "";
+      document.getElementById("btnEliminarEventoCal").classList.toggle("hidden", !existente);
+      document.getElementById("modal-evento-calendario").classList.remove("hidden");
+    }
+
+    function cerrarModalEventoCalendario() {
+      document.getElementById("modal-evento-calendario").classList.add("hidden");
+    }
+
+    function actualizarDefaultHabilCalendario() {
+      const tipo = document.getElementById("cal-ev-tipo").value;
+      const habiles = ["INICIO", "REGISTRO", "BOLETAS", "EVENTO"];
+      document.getElementById("cal-ev-habil").checked = habiles.includes(tipo);
+    }
+
+    async function guardarEventoCalendario() {
+      const btn = document.getElementById("btnGuardarEventoCal");
+      btn.textContent = "Guardando..."; btn.disabled = true;
+
+      const res = await apiCall({
+        action: "guardarEventoCalendario",
+        correoSolicitante: usuarioActual.correo,
+        fechaInicio: document.getElementById("cal-ev-inicio").value,
+        fechaFin: document.getElementById("cal-ev-fin").value,
+        tipo: document.getElementById("cal-ev-tipo").value,
+        esHabil: document.getElementById("cal-ev-habil").checked,
+        descripcion: document.getElementById("cal-ev-desc").value
+      });
+
+      btn.textContent = "Guardar"; btn.disabled = false;
+      if (res.success) {
+        cerrarModalEventoCalendario();
+        await cargarCalendarioEscolar(false);
+      } else {
+        alert("⚠️ " + res.message);
+      }
+    }
+
+    async function eliminarEventoCalendarioActual() {
+      const fecha = document.getElementById("cal-ev-inicio").value;
+      if (!fecha || !confirm(`¿Restaurar el ${fecha} como día hábil ordinario?`)) return;
+
+      const res = await apiCall({
+        action: "eliminarEventoCalendario",
+        correoSolicitante: usuarioActual.correo,
+        fecha: fecha
+      });
+
+      if (res.success) {
+        cerrarModalEventoCalendario();
+        await cargarCalendarioEscolar(false);
+      } else {
+        alert("⚠️ " + res.message);
       }
     }
 
@@ -2163,7 +2549,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 2A: HOJA MENSUAL TIPO LIBRO OFICIAL (CON LIMPIAR COLUMNA)
+    // PESTAÑA 2A: HOJA MENSUAL TIPO LIBRO OFICIAL (CON CALENDARIO SEP)
     // ==========================================
     function cambiarModoAsistencias(modo) {
       document.getElementById("subvista-asistencias-hoja").classList.toggle("hidden", modo !== "hoja");
@@ -2183,7 +2569,7 @@
     async function cargarHojaMensualLibro() {
       const mes = document.getElementById("hoja-mes-selector").value;
       const tbody = document.getElementById("tbody-hoja-mensual");
-      tbody.innerHTML = `<tr><td colspan="36" class="px-4 py-8 text-center text-slate-500">Cargando cuadrícula mensual del grupo...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="36" class="px-4 py-8 text-center text-slate-500">Cargando cuadrícula mensual y calendario escolar...</td></tr>`;
 
       const res = await apiCall({
         action: "obtenerMatrizAsistenciaMes",
@@ -2195,6 +2581,12 @@
       if (!res.success) {
         tbody.innerHTML = `<tr><td colspan="36" class="px-4 py-8 text-center text-red-500">${res.message}</td></tr>`;
         return;
+      }
+
+      if (Array.isArray(res.eventosCalendario)) {
+        res.eventosCalendario.forEach(ev => {
+          calendarioMapaPorFecha[ev.fecha] = ev;
+        });
       }
 
       hojaMensualAlumnos = res.alumnos || [];
@@ -2221,13 +2613,21 @@
       for (let d = 1; d <= totalDias; d++) {
         const fechaObj = new Date(anio, mes - 1, d);
         const dow = fechaObj.getDay();
+        const fechaISO = `${yStr}-${mStr}-${String(d).padStart(2, "0")}`;
         const esFinDeSemana = (dow === 0 || dow === 6);
-        if (!esFinDeSemana) habiles++;
+        const evCal = calendarioMapaPorFecha[fechaISO] || null;
+        const esInhabilCalendario = !esFinDeSemana && evCal && !evCal.esHabil;
+        const bloqueado = esFinDeSemana || esInhabilCalendario;
+
+        if (!bloqueado) habiles++;
         dias.push({
           num: d,
           letra: inicialesDia[dow],
           esFinDeSemana: esFinDeSemana,
-          fechaISO: `${yStr}-${mStr}-${String(d).padStart(2, "0")}`
+          esInhabilCalendario: esInhabilCalendario,
+          eventoCal: evCal,
+          bloqueado: bloqueado,
+          fechaISO: fechaISO
         });
       }
       return { dias, habiles, totalDias };
@@ -2326,17 +2726,27 @@
           </th>
         </tr>
         <tr class="border-b-2 border-slate-400 dark:border-slate-600 text-[10px]">
-          ${dias.map(d => d.esFinDeSemana
-            ? `<th class="w-7 py-1 text-center border-r border-slate-200 dark:border-slate-700 weekend-hatch text-slate-400" title="Fin de semana">${d.num}<br><span class="text-[8px]">${d.letra}</span></th>`
-            : `<th onclick="marcarColumnaDiaPresente(${d.num})" ondblclick="limpiarColumnaDia(${d.num}, event)"
-                title="Clic: Marcar • a todo el grupo | Doble clic o ✕: Limpiar columna del día ${d.num}"
-                class="w-7 py-1 text-center border-r border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors group">
+          ${dias.map(d => {
+            if (d.esFinDeSemana) {
+              return `<th class="w-7 py-1 text-center border-r border-slate-200 dark:border-slate-700 weekend-hatch text-slate-400" title="Fin de semana">${d.num}<br><span class="text-[8px]">${d.letra}</span></th>`;
+            }
+            if (d.esInhabilCalendario) {
+              const cod = obtenerCodigoCortoCalendario(d.eventoCal.tipo);
+              return `<th class="w-7 py-1 text-center border-r border-slate-200 dark:border-slate-700 holiday-hatch text-rose-600 dark:text-rose-400" title="Inhábil (${d.eventoCal.descripcion})">
                 <span class="font-extrabold block">${d.num}</span>
+                <span class="text-[7px] font-black block">${cod}</span>
+              </th>`;
+            }
+            const evHabil = d.eventoCal ? ` title="Clic: Marcar • | Doble clic o ✕: Limpiar | Evento: ${d.eventoCal.descripcion}"` : ` title="Clic: Marcar • a todo el grupo | Doble clic o ✕: Limpiar día ${d.num}"`;
+            const dotEvento = d.eventoCal ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-500 ml-0.5"></span>` : "";
+            return `<th onclick="marcarColumnaDiaPresente(${d.num})" ondblclick="limpiarColumnaDia(${d.num}, event)" ${evHabil}
+                class="w-7 py-1 text-center border-r border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+                <span class="font-extrabold block">${d.num}${dotEvento}</span>
                 <span class="text-[8px] text-slate-400 block">${d.letra}</span>
                 <button type="button" onclick="limpiarColumnaDia(${d.num}, event)" title="Borrar todo el día ${d.num}"
                   class="no-print mt-0.5 text-[9px] leading-none px-1 rounded text-slate-400 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-950">✕</button>
-              </th>`
-          ).join('')}
+              </th>`;
+          }).join('')}
           <th class="w-10 py-1 text-center border-l-2 border-slate-400 dark:border-slate-600 border-r border-slate-300 dark:border-slate-700 text-green-700 dark:text-green-400 font-extrabold" title="Total Asistencias">A</th>
           <th class="w-10 py-1 text-center text-red-600 dark:text-red-400 font-extrabold" title="Total Inasistencias">I</th>
         </tr>
@@ -2364,6 +2774,9 @@
         const celdasDias = dias.map(d => {
           if (d.esFinDeSemana) {
             return `<td class="border-r border-slate-200 dark:border-slate-800 weekend-hatch"></td>`;
+          }
+          if (d.esInhabilCalendario) {
+            return `<td class="border-r border-slate-200 dark:border-slate-800 holiday-hatch text-center text-[8px] font-bold text-rose-400" title="${d.eventoCal.descripcion}">—</td>`;
           }
           const est = al.dias[d.num] || "";
           if (est === "Asistencia" || est === "Retardo" || est === "Justificada") {
@@ -2414,7 +2827,9 @@
           </td>
           ${dias.map(d => d.esFinDeSemana
             ? `<td class="border-r border-slate-300 dark:border-slate-700 weekend-hatch"></td>`
-            : `<td class="border-r border-slate-300 dark:border-slate-700 text-center py-1.5 text-slate-600 dark:text-slate-300">${sumaPorDia[d.num] || ''}</td>`
+            : d.esInhabilCalendario
+              ? `<td class="border-r border-slate-300 dark:border-slate-700 holiday-hatch"></td>`
+              : `<td class="border-r border-slate-300 dark:border-slate-700 text-center py-1.5 text-slate-600 dark:text-slate-300">${sumaPorDia[d.num] || ''}</td>`
           ).join('')}
           <td class="border-l-2 border-slate-400 dark:border-slate-600 border-r border-slate-300 dark:border-slate-700 text-center text-green-700 dark:text-green-400 font-extrabold">${granTotalA}</td>
           <td class="text-center text-red-600 dark:text-red-400 font-extrabold">${granTotalI}</td>
@@ -2474,6 +2889,7 @@
         let totA = 0, totI = 0;
         const colsDias = dias.map(d => {
           if (d.esFinDeSemana) return "FIN_SEM";
+          if (d.esInhabilCalendario) return `INHABIL_${d.eventoCal.tipo}`;
           const est = al.dias[d.num] || "";
           if (est === "Asistencia" || est === "Retardo" || est === "Justificada") totA++;
           else if (est === "Falta") totI++;
@@ -2492,6 +2908,18 @@
       const tbody = document.getElementById("tbody-asistencias");
       tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Cargando lista de asistencia...</td></tr>`;
       const fecha = document.getElementById("fecha-asistencia").value;
+
+      const avisoDiv = document.getElementById("aviso-dia-inhabil-diario");
+      const evCal = calendarioMapaPorFecha[fecha];
+      if (evCal && !evCal.esHabil) {
+        avisoDiv.innerHTML = `⚠️ Atención: El <strong>${fecha}</strong> está marcado en el Calendario Escolar como <strong>${evCal.tipo}</strong> (${evCal.descripcion}) — Día inhábil sin asistencia de alumnos.`;
+        avisoDiv.classList.remove("hidden");
+      } else if (evCal && evCal.esHabil) {
+        avisoDiv.innerHTML = `📅 Actividad escolar del día: <strong>${evCal.descripcion}</strong>`;
+        avisoDiv.classList.remove("hidden");
+      } else {
+        avisoDiv.classList.add("hidden");
+      }
 
       const data = await apiCall({
         action: "obtenerAsistenciasDia",
@@ -2637,6 +3065,11 @@
       const fecha = document.getElementById("fecha-asistencia").value;
       if (!fecha) return alert("Selecciona una fecha válida.");
 
+      const evCal = calendarioMapaPorFecha[fecha];
+      if (evCal && !evCal.esHabil) {
+        if (!confirm(`El ${fecha} está marcado en el Calendario Escolar como día inhábil (${evCal.descripcion}). ¿Deseas guardar asistencia de todas formas?`)) return;
+      }
+
       const aGuardar = asistenciasCache
         .filter(a => coincideAmbienteFiltro(a.ambiente, amb))
         .map(a => ({ idAlumno: a.id, estatus: a.estatus, observaciones: a.observaciones }));
@@ -2666,7 +3099,7 @@
       }
     }
 
-    // --- IMPORTADOR RELOJ CHECADOR ---
+    // --- IMPORTADOR RELOJ CHECADOR (OMITE DÍAS INHÁBILES DEL CALENDARIO) ---
     async function abrirModalImportarReloj() {
       relojParsedRows = [];
       relojDateCols = [];
@@ -2898,12 +3331,22 @@
 
       relojRegistrosListos = [];
       let resumenPorAlumno = [];
+      let diasInhabilesOmitidos = 0;
+
+      const diasHabilesReloj = relojDateCols.filter(dc => {
+        const ev = calendarioMapaPorFecha[dc.fechaISO];
+        if (ev && !ev.esHabil) {
+          diasInhabilesOmitidos++;
+          return false;
+        }
+        return true;
+      });
 
       relojParsedRows.forEach(row => {
         if (!row.idAlumnoAsignado) return;
         let cAsist = 0, cRet = 0, cFalta = 0;
 
-        relojDateCols.forEach(dc => {
+        diasHabilesReloj.forEach(dc => {
           const entRaw = (row.cols[dc.colEntrada] || "").trim();
           const salRaw = (row.cols[dc.colSalida] || "").trim();
           const minEnt = parsearMinutosHora(entRaw);
@@ -2941,7 +3384,7 @@
       });
 
       const resumenDiv = document.getElementById("resumen-reloj-csv");
-      resumenDiv.innerHTML = `Se procesaron <strong>${resumenPorAlumno.length} alumnos</strong> × <strong>${relojDateCols.length} días</strong> = <strong>${relojRegistrosListos.length} registros diarios</strong> (Tolerancia: <strong>${tolStr}</strong>).`;
+      resumenDiv.innerHTML = `Se procesaron <strong>${resumenPorAlumno.length} alumnos</strong> × <strong>${diasHabilesReloj.length} días hábiles</strong> = <strong>${relojRegistrosListos.length} registros</strong> (Tolerancia: <strong>${tolStr}</strong>${diasInhabilesOmitidos > 0 ? ` • ${diasInhabilesOmitidos} días inhábiles omitidos por Calendario SEP` : ''}).`;
       resumenDiv.classList.remove("hidden");
 
       document.getElementById("tabla-preview-reloj").innerHTML = resumenPorAlumno.slice(0, 60).map(r => `
@@ -3029,7 +3472,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 3: REPORTE GLOBAL POR NIVEL + LIGHTBOX DETALLE
+    // PESTAÑA 4: REPORTE GLOBAL POR NIVEL + LIGHTBOX DETALLE
     // ==========================================
     async function cargarReporteGlobal() {
       const tbody = document.getElementById("tbody-reporte-global");
@@ -3259,7 +3702,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 4: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS
+    // PESTAÑA 5: BOLETAS SEP Y SEGUIMIENTO DE ENVÍOS / DESCARGAS
     // ==========================================
     function cambiarSubTabBoletas(sub) {
       document.getElementById("subvista-boletas-vista").classList.toggle("hidden", sub !== "vista");
@@ -3539,7 +3982,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 5: MATRÍCULA (LAYOUT NUEVO PADRE/MADRE + INCONSISTENCIAS)
+    // PESTAÑA 6: MATRÍCULA (LAYOUT NUEVO PADRE/MADRE + INCONSISTENCIAS)
     // ==========================================
     async function cargarMatricula() {
       const tbody = document.getElementById("tabla-matricula");
@@ -3889,7 +4332,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 6: MAESTRAS Y AMBIENTES
+    // PESTAÑA 7: MAESTRAS Y AMBIENTES
     // ==========================================
     function cambiarSubTabMaestras(sub) {
       ["personal", "ambientes", "grados"].forEach(s => {
@@ -4101,7 +4544,7 @@
     }
 
     // ==========================================
-    // PESTAÑA 7: PLANTILLA DE APRENDIZAJES
+    // PESTAÑA 8: PLANTILLA DE APRENDIZAJES
     // ==========================================
     async function cargarPlantillas() {
       const tbody = document.getElementById("tabla-plantillas");
