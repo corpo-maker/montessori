@@ -130,8 +130,7 @@
   <!-- [ZONA HTML 1: FIN - LOGIN, ENCABEZADO Y NAVEGACIÓN PRINCIPAL] -->
   <!-- ======================================================================== -->
 
-
-  <!-- ======================================================================== -->
+<!-- ======================================================================== -->
   <!-- [ZONA HTML 2: INICIO - PESTAÑA EVALUACIONES (ALUMNOS Y SEMÁFORO 3 COLORES)] -->
   <!-- ======================================================================== -->
     <main id="vista-alumnos" class="p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
@@ -205,13 +204,19 @@
       <div id="pag-controls-alumnos" class="mt-4 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400"></div>
     </main>
 
-    <!-- EVALUADOR DETALLE DEL ALUMNO (SEMÁFORO 3 COLORES + PRIORIDADES + CAMPO FORMATIVO) -->
+    <!-- EVALUADOR DETALLE DEL ALUMNO (SEMÁFORO 3 COLORES + PRIORIDADES + CAMPO FORMATIVO + CIERRE) -->
     <main id="vista-evaluador" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
       <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
         <button onclick="volverAAlumnos()" class="text-sm text-blue-600 dark:text-blue-400 hover:underline font-semibold">← Volver a Alumnos</button>
-        <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
-          <button id="btnEvalModoFicha" onclick="cambiarModoDetalle('ficha')" class="px-3 py-1.5 text-xs font-bold bg-blue-600 text-white">⊞ Fichas</button>
-          <button id="btnEvalModoTabla" onclick="cambiarModoDetalle('tabla')" class="px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">☰ Tabla</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="cerrarCorteActual()" id="btnCerrarCorteAlumno"
+            class="px-3 py-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg shadow-sm">
+            🔒 Cerrar Mes / Corte
+          </button>
+          <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
+            <button id="btnEvalModoFicha" onclick="cambiarModoDetalle('ficha')" class="px-3 py-1.5 text-xs font-bold bg-blue-600 text-white">⊞ Fichas</button>
+            <button id="btnEvalModoTabla" onclick="cambiarModoDetalle('tabla')" class="px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">☰ Tabla</button>
+          </div>
         </div>
       </div>
 
@@ -313,7 +318,7 @@
   <!-- [ZONA HTML 2: FIN - PESTAÑA EVALUACIONES (ALUMNOS Y SEMÁFORO 3 COLORES)] -->
   <!-- ======================================================================== -->
 
-
+    
   <!-- ======================================================================== -->
   <!-- [ZONA HTML 3: INICIO - PESTAÑAS ASISTENCIAS Y CALENDARIO ESCOLAR] -->
   <!-- ======================================================================== -->
@@ -539,8 +544,7 @@
   <!-- [ZONA HTML 3: FIN - PESTAÑAS ASISTENCIAS Y CALENDARIO ESCOLAR] -->
   <!-- ======================================================================== -->
 
-
-  <!-- ======================================================================== -->
+<!-- ======================================================================== -->
   <!-- [ZONA HTML 4: INICIO - REPORTE GLOBAL, BOLETAS, MATRÍCULA, MAESTRAS, PLANTILLAS] -->
   <!-- ======================================================================== -->
     <main id="vista-reporte-global" class="hidden p-4 sm:p-6 flex-grow max-w-7xl mx-auto w-full">
@@ -623,7 +627,7 @@
       <div class="no-print flex flex-wrap justify-between items-center gap-4 mb-5">
         <div>
           <h3 class="text-xl sm:text-2xl font-bold">Boletas Oficiales y Seguimiento</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Previsualiza la boleta consolidada, envíala por correo a los tutores y verifica quién ya la descargó</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Previsualiza la boleta trimestral o el reporte mensual, envíalo por correo a los tutores y verifica quién ya lo descargó</p>
         </div>
         <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
           <button id="btnBolTabVista" onclick="cambiarSubTabBoletas('vista')" class="px-3.5 py-2 text-xs font-bold bg-blue-600 text-white">📄 Vista Previa y Envío</button>
@@ -653,6 +657,14 @@
                 class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-800 font-bold"></select>
             </div>
             <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Tipo de Documento</label>
+              <select id="bol-tipo-doc" onchange="cargarVistaPreviaBoleta()"
+                class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-amber-50 dark:bg-amber-950/60 font-bold text-amber-800 dark:text-amber-300">
+                <option value="BOLETA" selected>📄 Boleta Trimestral (Oficial)</option>
+                <option value="MENSUAL">📊 Reporte Mensual (Avances)</option>
+              </select>
+            </div>
+            <div>
               <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Trimestre</label>
               <select id="bol-select-periodo" onchange="cargarVistaPreviaBoleta()"
                 class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 font-bold text-blue-700 dark:text-blue-300">
@@ -674,7 +686,7 @@
         </div>
 
         <div id="contenedor-boleta-preview" class="bg-white text-slate-800 rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 max-w-4xl mx-auto">
-          <p class="text-center text-slate-400 text-sm py-10">Selecciona un alumno para previsualizar su boleta oficial...</p>
+          <p class="text-center text-slate-400 text-sm py-10">Selecciona un alumno para previsualizar su documento...</p>
         </div>
       </section>
 
@@ -1027,7 +1039,7 @@
   <!-- [ZONA HTML 4: FIN - REPORTE GLOBAL, BOLETAS, MATRÍCULA, MAESTRAS, PLANTILLAS] -->
   <!-- ======================================================================== -->
 
-
+  
   <!-- ======================================================================== -->
   <!-- [ZONA HTML 5: INICIO - MODALES Y LIGHTBOX DEL SISTEMA] -->
   <!-- ======================================================================== -->
@@ -2268,9 +2280,8 @@
     // [ZONA JS 8: FIN - MÓDULO CALENDARIO ESCOLAR SEP 2026–2027]
     // ========================================================================
 
-
-    // ========================================================================
-    // [ZONA JS 9: INICIO - EVALUACIONES (SEMÁFORO 3 COLORES, PRIORIDADES E HISTORIAL)]
+// ========================================================================
+    // [ZONA JS 9: INICIO - EVALUACIONES (SEMÁFORO 3 COLORES, PRIORIDADES, HISTORIAL Y CORTES)]
     // ========================================================================
     async function cargarAlumnos() {
       document.getElementById("grid-alumnos").innerHTML = `<p class="text-slate-500 col-span-3">Consultando base de datos...</p>`;
@@ -2754,15 +2765,40 @@
       }
     }
 
+    /**
+     * Cierra el corte mensual del alumno actual para enviarlo al panel de Dirección.
+     */
+    async function cerrarCorteActual() {
+      if (!alumnoSeleccionado) return;
+      const hoy = new Date();
+      const mesCorte = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+      if (!confirm(`¿Cerrar el corte mensual (${mesCorte}) de ${alumnoSeleccionado.nombre} para el ${periodoEvalActivo} Trimestre?\n\nDespués del cierre solo Dirección podrá editar.`)) return;
+
+      const btn = document.getElementById("btnCerrarCorteAlumno");
+      btn.disabled = true; btn.textContent = "Cerrando...";
+      const res = await apiCall({
+        action: "cerrarCorteAlumno",
+        idAlumno: alumnoSeleccionado.id,
+        ambiente: alumnoSeleccionado.ambiente,
+        periodo: periodoEvalActivo,
+        mesCorte: mesCorte,
+        tipoCorte: "MENSUAL",
+        correoDocente: usuarioActual.correo
+      });
+      btn.disabled = false; btn.textContent = "🔒 Cerrar Mes / Corte";
+      alert(res.success ? res.message : "⚠️ " + res.message);
+    }
+
     function volverAAlumnos() {
       document.getElementById("vista-evaluador").classList.add("hidden");
       document.getElementById("vista-alumnos").classList.remove("hidden");
       cargarAlumnos();
     }
     // ========================================================================
-    // [ZONA JS 9: FIN - EVALUACIONES (SEMÁFORO 3 COLORES, PRIORIDADES E HISTORIAL)]
+    // [ZONA JS 9: FIN - EVALUACIONES (SEMÁFORO 3 COLORES, PRIORIDADES, HISTORIAL Y CORTES)]
     // ========================================================================
 
+    
 
     // ========================================================================
     // [ZONA JS 10: INICIO - ASISTENCIAS (HOJA MENSUAL, PASE DIARIO Y RELOJ)]
@@ -3276,8 +3312,8 @@
     // ========================================================================
 
 
-    // ========================================================================
-    // [ZONA JS 11: INICIO - REPORTE GLOBAL (+ LIGHTBOX) Y BOLETAS/ENVÍOS]
+// ========================================================================
+    // [ZONA JS 11: INICIO - REPORTE GLOBAL (+ LIGHTBOX) Y BOLETAS/REPORTE MENSUAL]
     // ========================================================================
     async function cargarReporteGlobal() {
       const tbody = document.getElementById("tbody-reporte-global");
@@ -3385,33 +3421,107 @@
       if (vigentes.length > 0) cargarVistaPreviaBoleta();
     }
 
+    /**
+     * Genera la vista previa diferenciando Boleta Trimestral (Oficial) vs Reporte Mensual (Avances).
+     */
     async function cargarVistaPreviaBoleta() {
       const idAlumno = document.getElementById("bol-select-alumno").value;
       const periodo = document.getElementById("bol-select-periodo").value;
+      const tipoDoc = document.getElementById("bol-tipo-doc") ? document.getElementById("bol-tipo-doc").value : "BOLETA";
       if (!idAlumno) return;
+
       const cont = document.getElementById("contenedor-boleta-preview");
       cont.innerHTML = `<p class="text-center text-slate-500 text-sm py-10">Generando vista previa...</p>`;
+
       const res = await apiCall({ action: "obtenerDatosBoleta", idAlumno, periodo });
       if (!res.success) { cont.innerHTML = `<p class="text-center text-red-500">${res.message}</p>`; return; }
+
       const b = res.boleta, al = b.alumno, asis = b.asistencias;
-      cont.innerHTML = `
-        <div class="border-b-4 border-blue-900 pb-4 mb-5 flex justify-between items-start gap-4">
-          <div><h2 class="text-xl font-extrabold text-slate-900">BOLETA DE EVALUACIÓN MONTESSORI</h2><p class="text-xs text-slate-500">Ciclo ${b.ciclo} • ${b.periodo} Trimestre</p></div>
-          <div class="text-right text-xs"><div class="font-bold">${al.nombre}</div><div class="text-emerald-700">${al.correosTutores.join(", ") || 'Sin correo'}</div></div>
+      const esMensual = tipoDoc === "MENSUAL";
+      const tituloDoc = esMensual ? "REPORTE MENSUAL DE AVANCES Y RECOMENDACIONES" : "BOLETA DE EVALUACIÓN MONTESSORI";
+      const colorHeader = esMensual ? "border-amber-600" : "border-blue-900";
+
+      const btnEnv = document.getElementById("btnEnviarBoleta");
+      if (btnEnv) {
+        btnEnv.textContent = esMensual ? "✉ Enviar Reporte Mensual a Tutores" : "✉ Enviar Boleta Oficial a Tutores";
+      }
+
+      const bloqueDestacados = (esMensual && b.masAdelantada && b.masAtrasada) ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
+            <span class="font-bold uppercase text-emerald-700 block">▲ Materia más adelantada</span>
+            <strong class="text-sm text-emerald-900">${b.masAdelantada.materia}</strong> (${b.masAdelantada.pct}% • Prom: ${b.masAdelantada.promedio || '-'})
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs">
+            <span class="font-bold uppercase text-rose-700 block">▼ Mayor área de oportunidad</span>
+            <strong class="text-sm text-rose-900">${b.masAtrasada.materia}</strong> (${b.masAtrasada.pct}% • Prom: ${b.masAtrasada.promedio || '-'})
+          </div>
         </div>
-        ${b.camposFormativos.map(cf => `<div class="mb-4"><div class="bg-blue-900 text-white text-xs font-bold px-3 py-1.5 rounded-t">${cf.campo}</div><table class="w-full text-xs border"><tbody>${cf.materias.map(m => `<tr class="border-b"><td class="p-2 font-bold">${m.materia}</td><td class="p-2 text-center">${m.evaluados}/${m.totalIndicadores}</td><td class="p-2 text-center font-bold text-blue-700">${m.promedio || '-'}</td><td class="p-2">${m.nivelDesempeno}</td><td class="p-2">${m.observacionesUnidas || '-'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
-        <div class="mt-4 grid grid-cols-4 border rounded text-center text-xs"><div class="p-2">Asistencias: <strong>${asis.Asistencia}</strong></div><div class="p-2">Retardos: <strong>${asis.Retardo}</strong></div><div class="p-2">Faltas: <strong>${asis.Falta}</strong></div><div class="p-2">Justificadas: <strong>${asis.Justificada}</strong></div></div>
+      ` : "";
+
+      cont.innerHTML = `
+        <div class="border-b-4 ${colorHeader} pb-4 mb-5 flex flex-wrap justify-between items-start gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">${tituloDoc}</h2>
+            <p class="text-xs text-slate-500">Ciclo ${b.ciclo} • ${b.periodo} Trimestre</p>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-bold">${al.nombre}</div>
+            <div class="text-emerald-700">${al.correosTutores.join(", ") || 'Sin correo'}</div>
+          </div>
+        </div>
+        ${bloqueDestacados}
+        ${b.camposFormativos.map(cf => `
+          <div class="mb-4">
+            <div class="${esMensual ? 'bg-amber-700' : 'bg-blue-900'} text-white text-xs font-bold px-3 py-1.5 rounded-t">${cf.campo}</div>
+            <table class="w-full text-xs border">
+              <tbody>
+                ${cf.materias.map(m => `
+                  <tr class="border-b">
+                    <td class="p-2 font-bold">${m.materia}</td>
+                    <td class="p-2 text-center">${m.evaluados}/${m.totalIndicadores}</td>
+                    <td class="p-2 text-center font-bold text-blue-700">${m.promedio || '-'}</td>
+                    <td class="p-2">${m.nivelDesempeno}</td>
+                    <td class="p-2">${m.observacionesUnidas || '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `).join('')}
+        <div class="mt-4 grid grid-cols-4 border rounded text-center text-xs">
+          <div class="p-2">Asistencias: <strong>${asis.Asistencia}</strong></div>
+          <div class="p-2">Retardos: <strong>${asis.Retardo}</strong></div>
+          <div class="p-2">Faltas: <strong>${asis.Falta}</strong></div>
+          <div class="p-2">Justificadas: <strong>${asis.Justificada}</strong></div>
+        </div>
       `;
     }
 
+    /**
+     * Envía por correo la Boleta Oficial o el Reporte Mensual en PDF con rastreo de descarga.
+     */
     async function enviarBoletaActual(idAlOvr = null, perOvr = null) {
       const idAlumno = idAlOvr || document.getElementById("bol-select-alumno").value;
       const periodo = perOvr || document.getElementById("bol-select-periodo").value;
-      if (!idAlumno || !confirm(`¿Generar PDF y enviar boleta (${periodo}) a tutores?`)) return;
+      const tipoDoc = document.getElementById("bol-tipo-doc") ? document.getElementById("bol-tipo-doc").value : "BOLETA";
+      const esMensual = tipoDoc === "MENSUAL";
+      const nombreDoc = esMensual ? "Reporte Mensual" : "Boleta Oficial";
+
+      if (!idAlumno || !confirm(`¿Generar PDF y enviar ${nombreDoc} (${periodo}) a tutores?`)) return;
       const btn = document.getElementById("btnEnviarBoleta");
       btn.textContent = "Enviando..."; btn.disabled = true;
-      const res = await apiCall({ action: "enviarBoletaAlumno", correoSolicitante: usuarioActual.correo, idAlumno, periodo });
-      btn.textContent = "✉ Enviar Boleta a Tutores"; btn.disabled = false;
+
+      const res = await apiCall({
+        action: "enviarBoletaAlumno",
+        correoSolicitante: usuarioActual.correo,
+        idAlumno,
+        periodo,
+        tipoDoc
+      });
+
+      btn.textContent = esMensual ? "✉ Enviar Reporte Mensual a Tutores" : "✉ Enviar Boleta Oficial a Tutores";
+      btn.disabled = false;
       alert(res.success ? `✅ ${res.message}` : `⚠️ ${res.message}`);
       if (res.success) cargarBitacoraEnvios();
     }
@@ -3426,20 +3536,52 @@
       const txt = (document.getElementById("buscador-envios").value || "").toLowerCase();
       const est = document.getElementById("filtro-estatus-envio").value;
       const pageSize = Number(document.getElementById("pag-size-envios").value);
-      const filtrados = enviosCache.filter(e => (est === "TODOS" || e.estatus === est) && (!txt || e.nombreAlumno.toLowerCase().includes(txt) || e.correosDestino.toLowerCase().includes(txt)));
+
+      const totEnviados = enviosCache.length;
+      const totDescargados = enviosCache.filter(x => x.estatus === "Descargado").length;
+      const totPendientes = totEnviados - totDescargados;
+      const totAperturas = enviosCache.reduce((acc, x) => acc + (x.contadorDescargas || 0), 0);
+
+      const resDiv = document.getElementById("resumen-bitacora-boletas");
+      if (resDiv) {
+        resDiv.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Enviados</span><span class="text-lg font-extrabold text-blue-600">${totEnviados}</span></div>
+          <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Descargados</span><span class="text-lg font-extrabold text-green-600">${totDescargados}</span></div>
+          <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Pendientes</span><span class="text-lg font-extrabold text-amber-600">${totPendientes}</span></div>
+          <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"><span class="text-xs font-bold text-slate-500">Aperturas</span><span class="text-lg font-extrabold text-indigo-600">${totAperturas}</span></div>
+        `;
+      }
+
+      const filtrados = enviosCache.filter(e => (est === "TODOS" || e.estatus === est) && (!txt || e.nombreAlumno.toLowerCase().includes(txt) || e.correosDestino.toLowerCase().includes(txt) || (e.token || "").toLowerCase().includes(txt)));
       const pagina = filtrados.slice((pagEnvios - 1) * pageSize, pagEnvios * pageSize);
-      document.getElementById("tbody-envios").innerHTML = pagina.map(e => `<tr><td class="px-4 py-2 text-xs">${e.fechaEnvio}</td><td class="px-4 py-2 font-bold">${e.nombreAlumno}</td><td class="px-4 py-2 text-xs">${e.periodo}</td><td class="px-4 py-2 text-xs">${e.correosDestino}</td><td class="px-4 py-2 text-xs font-bold">${e.estatus}</td><td class="px-4 py-2 text-xs">${e.fechaDescarga || '-'}</td><td class="px-4 py-2 text-right text-xs"><a href="${e.urlPdf}" target="_blank" class="text-indigo-600 hover:underline">PDF</a></td></tr>`).join('');
+
+      document.getElementById("tbody-envios").innerHTML = pagina.map(e => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-2 text-xs whitespace-nowrap">${e.fechaEnvio}</td>
+          <td class="px-4 py-2">
+            <div class="font-bold">${e.nombreAlumno}</div>
+            <div class="text-[10px] text-slate-400">${e.ambiente} • <span class="px-1.5 py-0.5 rounded font-semibold ${e.tipoDoc === 'Reporte Mensual' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'}">${e.tipoDoc || 'Boleta Oficial'}</span></div>
+          </td>
+          <td class="px-4 py-2 text-xs font-bold">${e.periodo}</td>
+          <td class="px-4 py-2 text-xs">${e.correosDestino}</td>
+          <td class="px-4 py-2 text-xs font-bold ${e.estatus === 'Descargado' ? 'text-green-600' : 'text-amber-600'}">${e.estatus}</td>
+          <td class="px-4 py-2 text-xs">${e.fechaDescarga || '-'}</td>
+          <td class="px-4 py-2 text-right text-xs"><a href="${e.urlPdf}" target="_blank" class="text-indigo-600 font-semibold hover:underline">PDF</a></td>
+        </tr>
+      `).join('');
+
       renderControlesPaginacion("pag-controls-envios", filtrados.length, pagEnvios, pageSize, "irPagEnvios");
     }
+
     function exportarBitacoraEnviosCSV() {
-      const filas = ["Token,Fecha_Envio,Alumno,Ambiente,Periodo,Correos,Estatus,Fecha_Descarga"];
-      enviosCache.forEach(e => filas.push([e.token, e.fechaEnvio, e.nombreAlumno, e.ambiente, e.periodo, e.correosDestino, e.estatus, e.fechaDescarga].map(escaparCSV).join(",")));
-      descargarCSVTexto("Bitacora_Envios_Boletas.csv", filas.join("\n"));
+      const filas = ["Token,Fecha_Envio,Tipo_Documento,Alumno,Ambiente,Periodo,Correos,Estatus,Fecha_Descarga"];
+      enviosCache.forEach(e => filas.push([e.token, e.fechaEnvio, e.tipoDoc || "Boleta Oficial", e.nombreAlumno, e.ambiente, e.periodo, e.correosDestino, e.estatus, e.fechaDescarga].map(escaparCSV).join(",")));
+      descargarCSVTexto("Bitacora_Envios_Boletas_Y_Reportes.csv", filas.join("\n"));
     }
     // ========================================================================
-    // [ZONA JS 11: FIN - REPORTE GLOBAL (+ LIGHTBOX) Y BOLETAS/ENVÍOS]
+    // [ZONA JS 11: FIN - REPORTE GLOBAL (+ LIGHTBOX) Y BOLETAS/REPORTE MENSUAL]
     // ========================================================================
-
+    
 
     // ========================================================================
     // [ZONA JS 12: INICIO - ADMINISTRACIÓN (MATRÍCULA, MAESTRAS Y PLANTILLAS)]
