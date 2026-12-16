@@ -1900,18 +1900,79 @@
     // ==========================================
     // MÓDULO CALENDARIO ESCOLAR EDITABLE (SEP 2026–2027)
     // ==========================================
+    function obtenerEventosBaseSEP2026() {
+      const base = [];
+      const addRango = (ini, fin, tipo, esHabil, desc) => {
+        let d = new Date(ini + "T12:00:00");
+        const end = new Date(fin + "T12:00:00");
+        while (d <= end) {
+          const dow = d.getDay();
+          if (dow !== 0 && dow !== 6) {
+            const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            base.push({ fecha: iso, tipo, esHabil, descripcion: desc });
+          }
+          d.setDate(d.getDate() + 1);
+        }
+      };
+
+      addRango("2026-08-03", "2026-08-21", "RECESO", false, "Receso de clases previo al ciclo 2026-2027");
+      addRango("2026-08-24", "2026-08-28", "CTE", false, "Consejo Técnico Escolar Fase Intensiva");
+      base.push({ fecha: "2026-08-31", tipo: "INICIO", esHabil: true, descripcion: "Inicio de clases Ciclo Escolar 2026-2027" });
+      base.push({ fecha: "2026-09-07", tipo: "EVENTO", esHabil: true, descripcion: "Jornada de concientización" });
+      base.push({ fecha: "2026-09-16", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Independencia)" });
+      base.push({ fecha: "2026-09-25", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      base.push({ fecha: "2026-10-30", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      base.push({ fecha: "2026-11-02", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Día de Muertos)" });
+      base.push({ fecha: "2026-11-13", tipo: "REGISTRO", esHabil: true, descripcion: "Registro de calificaciones / Descarga administrativa" });
+      base.push({ fecha: "2026-11-16", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Revolución Mexicana)" });
+      addRango("2026-11-23", "2026-11-26", "BOLETAS", true, "Entrega de resultados de evaluación (1er Trimestre)");
+      base.push({ fecha: "2026-11-27", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      addRango("2026-12-21", "2026-12-24", "VACACIONES", false, "Vacaciones de Invierno");
+      base.push({ fecha: "2026-12-25", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Navidad)" });
+      addRango("2026-12-28", "2026-12-31", "VACACIONES", false, "Vacaciones de Invierno");
+      base.push({ fecha: "2027-01-01", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Año Nuevo)" });
+      addRango("2027-01-04", "2027-01-05", "VACACIONES", false, "Vacaciones de Invierno");
+      base.push({ fecha: "2027-01-06", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes" });
+      base.push({ fecha: "2027-01-29", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      base.push({ fecha: "2027-02-01", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Constitución)" });
+      addRango("2027-02-02", "2027-02-12", "EVENTO", true, "Preinscripción Preescolar y 1er grado Primaria");
+      base.push({ fecha: "2027-02-26", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      base.push({ fecha: "2027-03-12", tipo: "REGISTRO", esHabil: true, descripcion: "Registro de calificaciones / Descarga administrativa" });
+      base.push({ fecha: "2027-03-15", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Natalicio Benito Juárez)" });
+      addRango("2027-03-16", "2027-03-19", "BOLETAS", true, "Entrega de resultados de evaluación (2do Trimestre)");
+      addRango("2027-03-22", "2027-04-02", "VACACIONES", false, "Vacaciones de Semana Santa");
+      base.push({ fecha: "2027-04-30", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      base.push({ fecha: "2027-05-05", tipo: "SUSPENSION", esHabil: false, descripcion: "Suspensión de labores docentes (Batalla de Puebla)" });
+      base.push({ fecha: "2027-05-28", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      base.push({ fecha: "2027-06-25", tipo: "CTE", esHabil: false, descripcion: "Consejo Técnico Escolar Sesión Ordinaria" });
+      base.push({ fecha: "2027-07-02", tipo: "REGISTRO", esHabil: true, descripcion: "Registro de calificaciones / Descarga administrativa" });
+      addRango("2027-07-08", "2027-07-09", "BOLETAS", true, "Fin de Ciclo Escolar 2026-2027 y entrega de boletas");
+      addRango("2027-07-12", "2027-07-30", "RECESO", false, "Receso de clases fin de ciclo 2026-2027");
+      return base;
+    }
+
     async function cargarCalendarioEscolar(silencioso = false) {
-      const res = await apiCall({ action: "obtenerCalendarioEscolar" });
-      if (!res.success) return;
-      calendarioEventosCache = res.eventos || [];
+      // Precarga inmediata local para que el calendario y los bloqueos funcionen al instante
+      const baseLocal = obtenerEventosBaseSEP2026();
       calendarioMapaPorFecha = {};
-      calendarioEventosCache.forEach(ev => {
-        calendarioMapaPorFecha[ev.fecha] = ev;
-      });
+      baseLocal.forEach(ev => { calendarioMapaPorFecha[ev.fecha] = ev; });
+
+      try {
+        const res = await apiCall({ action: "obtenerCalendarioEscolar" });
+        if (res && res.success && Array.isArray(res.eventos) && res.eventos.length > 0) {
+          calendarioMapaPorFecha = {};
+          res.eventos.forEach(ev => { calendarioMapaPorFecha[ev.fecha] = ev; });
+        }
+      } catch (e) {}
+
+      calendarioEventosCache = Object.values(calendarioMapaPorFecha).sort((a, b) => a.fecha.localeCompare(b.fecha));
 
       if (!silencioso) {
         renderVistaCalendarioAnual();
         renderListaEventosCalendario();
+      }
+      if (!document.getElementById("vista-asistencias").classList.contains("hidden")) {
+        renderHojaMensualLibro();
       }
     }
 
